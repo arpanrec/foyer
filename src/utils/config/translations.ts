@@ -3,6 +3,7 @@ import { join } from "path";
 
 import { getEnv } from "@/utils/env";
 import { errorMessage } from "@/utils/error";
+import normalizeLanguage from "@/utils/language";
 import createLogger from "@/utils/logger";
 import warnOnce from "@/utils/warn-once";
 
@@ -13,19 +14,9 @@ const logger = createLogger("translations");
 const NAMESPACE = "common";
 const { defaultLocale } = nextI18nextConfig.i18n;
 
-// Normalize language codes so older config values like zh-CN still point to the locale folders in public/locales
-const LANGUAGE_ALIASES: Record<string, string> = {
-    "zh-cn": "zh-Hans",
-};
-
 type Namespace = Record<string, unknown>;
 
 const loaded = new Map<string, Promise<Namespace | null>>();
-
-export function normalizeLanguage(language?: string | null) {
-    if (!language) return defaultLocale;
-    return LANGUAGE_ALIASES[language.toLowerCase()] || language;
-}
 
 async function readNamespace(language: string) {
     // The language comes from the settings config, keep it to a plain folder name

@@ -26,6 +26,7 @@ import { ThemeContext } from "@/utils/contexts/theme";
 import useHydrated from "@/utils/hooks/hydrated";
 import useWindowFocus from "@/utils/hooks/window-focus";
 import { backgroundImageUrl, proxiedImageUrl } from "@/utils/image-url";
+import normalizeLanguage from "@/utils/language";
 import { getThemeColor } from "@/utils/styles/themes";
 
 const ThemeToggle = dynamic(() => import("@/components/toggles/theme"), {
@@ -50,11 +51,6 @@ const Version = dynamic(() => import("@/components/version"), {
 
 const rightAlignedWidgets = ["weatherapi", "openweathermap", "weather", "openmeteo", "search", "datetime"];
 
-// Normalize language codes so older config values like zh-CN still point to the locale folders in public/locales
-const LANGUAGE_ALIASES: Record<string, string> = {
-    "zh-cn": "zh-Hans",
-};
-
 type DashboardSettings = Settings & {
     description?: string;
     favicon?: string;
@@ -74,12 +70,6 @@ type ValidateErrorEntry = {
 
 type ValidateResponse = ValidateErrorEntry[] & {
     error?: string;
-};
-
-const normalizeLanguage = (language?: string) => {
-    if (!language) return "en";
-    const alias = LANGUAGE_ALIASES[language.toLowerCase()];
-    return alias || language;
 };
 
 function Index({ initialSettings, fallback }: DashboardProps) {
@@ -232,8 +222,11 @@ function Home({ initialSettings }: { initialSettings: DashboardSettings }) {
     const [searching, setSearching] = useState(false);
     const [searchString, setSearchString] = useState("");
     const headerStyle = settings?.headerStyle || "underlined";
+    const quicklaunchDisabled = settings?.quicklaunch?.["disabled"] === true;
 
     useEffect(() => {
+        if (quicklaunchDisabled) return undefined;
+
         function handleKeyDown(e: KeyboardEvent) {
             const target = e.target as HTMLElement | null;
             if (target?.tagName === "BODY" || target?.id === "inner_wrapper") {
@@ -360,6 +353,7 @@ function Home({ initialSettings }: { initialSettings: DashboardSettings }) {
                                                 settings.maxBookmarkGroupColumns ?? settings.maxGroupColumns
                                             }
                                             groupsInitiallyCollapsed={settings.groupsInitiallyCollapsed}
+                                            bookmarksStyle={settings.bookmarksStyle}
                                         />
                                     )
                                 )}
@@ -483,13 +477,15 @@ function Home({ initialSettings }: { initialSettings: DashboardSettings }) {
                     "relative m-auto flex flex-col justify-start z-10 h-full min-h-screen"
                 )}
             >
-                <QuickLaunch
-                    servicesAndBookmarks={servicesAndBookmarks}
-                    searchString={searchString}
-                    setSearchString={setSearchString}
-                    isOpen={searching}
-                    setSearching={setSearching}
-                />
+                {!quicklaunchDisabled && (
+                    <QuickLaunch
+                        servicesAndBookmarks={servicesAndBookmarks}
+                        searchString={searchString}
+                        setSearchString={setSearchString}
+                        isOpen={searching}
+                        setSearching={setSearching}
+                    />
+                )}
                 <div
                     id="information-widgets"
                     className={classNames(

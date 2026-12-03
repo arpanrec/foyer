@@ -91,18 +91,25 @@ async function apiCall<T>(
     service: string | string[]
 ): Promise<{ status: number; data: T | null }> {
     const url = new URL(formatApiCall(widgets[widget.type]!.api, { ...widget, endpoint }));
-    const request = async (accessToken: string) =>
+    // An API key (BookOrbit 3.8.0 or later) takes precedence over the username and password
+    const { key } = widget;
+    const request = async (accessToken: string | null) =>
         httpProxy(url, {
             method: "GET",
-            headers: { accept: "application/json", Authorization: `Bearer ${accessToken}` },
+            headers: key
+                ? { accept: "application/json", "X-API-Key": key }
+                : { accept: "application/json", Authorization: `Bearer ${accessToken}` },
         });
 
-    let accessToken = await loginOrRefresh(widget, service);
-    if (!accessToken) return { status: 401, data: null };
+    let accessToken: string | null = null;
+    if (!key) {
+        accessToken = await loginOrRefresh(widget, service);
+        if (!accessToken) return { status: 401, data: null };
+    }
 
     let [status, , data] = await request(accessToken);
 
-    if (status === 401) {
+    if (status === 401 && !key) {
         logger.debug("BookOrbit API rejected the request, attempting to obtain a new access token");
         await dropSession(`${accessTokenCacheKey}.${service}`);
         accessToken = await loginOrRefresh(widget, service, true);
@@ -139,7 +146,7 @@ export default async function bookorbitProxyHandler(req: ApiRequest, res: ApiRes
         return res.status(400).json({ error: "Invalid proxy service type" });
     }
 
-    if (!widget.username || !widget.password) {
+    if (!widget.key && (!widget.username || !widget.password)) {
         logger.warn("Missing credentials for BookOrbit widget in service '%s'", service);
         return res.status(400).json({ error: "Missing BookOrbit credentials" });
     }

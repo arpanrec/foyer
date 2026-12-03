@@ -73,7 +73,7 @@ async function handler(_req: ApiRequest, res: ApiResponse) {
     }
     const params = { method: "GET", headers };
 
-    const [status, contentType, data] = await httpProxy(apiUrl, params);
+    const [status, , data] = await httpProxy(apiUrl, params);
 
     if (status === 401) {
         logger.error("Authorization failure getting data from Longhorn API. Data: %s", data);
@@ -83,10 +83,9 @@ async function handler(_req: ApiRequest, res: ApiResponse) {
         logger.error("HTTP %d getting data from Longhorn API. Data: %s", status, data);
     }
 
-    if (contentType) res.setHeader("Content-Type", contentType);
-
     const nodes = parseLonghornData(data as Buffer | string);
 
+    res.setHeader("Content-Type", "application/json");
     return res.status(200).json({
         nodes,
     });

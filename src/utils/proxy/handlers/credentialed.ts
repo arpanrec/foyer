@@ -149,7 +149,7 @@ export default async function credentialedProxyHandler(req: ApiRequest, res: Api
                 headers["X-API-Key"] = `${widget.key}`;
             }
 
-            const [status, contentType, data, responseHeaders] = await httpProxy(url, {
+            const [status, , data, responseHeaders] = await httpProxy(url, {
                 method: req.method,
                 withCredentials: true,
                 credentials: "include",
@@ -188,7 +188,7 @@ export default async function credentialedProxyHandler(req: ApiRequest, res: Api
                 if (map) resultData = map(resultData, responseHeaders);
             }
 
-            if (contentType) res.setHeader("Content-Type", contentType);
+            res.setHeader("Content-Type", "application/json");
             return res.status(status).send(resultData);
         }
     }

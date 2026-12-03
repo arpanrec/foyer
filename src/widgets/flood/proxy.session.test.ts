@@ -94,4 +94,13 @@ describe("widgets/flood/proxy session cookies", () => {
         const res = await callHandler();
         expect(res.statusCode).toBe(200);
     });
+
+    it("returns plain text content-type for non-200 responses", async () => {
+        const req = { query: { group: "g", service: "svc", endpoint: "missing", index: "0" } };
+        const res = createMockRes();
+        await floodProxyHandler(req, res as ApiResponse);
+
+        expect(res.statusCode).toBe(404);
+        expect(res.headers["Content-Type"]).toBe("text/plain; charset=utf-8");
+    });
 });

@@ -50,7 +50,7 @@ export default async function transmissionProxyHandler(req: ApiRequest, res: Api
 
     // httpProxy adds the request's cookie and content length to the headers it is given, so each call gets a copy and
     // the cached headers keep only the content type and the CSRF token
-    let [status, contentType, data, responseHeaders] = await httpProxy(url, {
+    let [status, , data, responseHeaders] = await httpProxy(url, {
         method,
         auth,
         body,
@@ -63,7 +63,7 @@ export default async function transmissionProxyHandler(req: ApiRequest, res: Api
         await cachedSession(headersKey, async () => ({ value: withToken }), true);
 
         // retry the request, now with the CSRF token
-        [status, contentType, data, responseHeaders] = await httpProxy(url, {
+        [status, , data, responseHeaders] = await httpProxy(url, {
             method,
             auth,
             body,
@@ -76,6 +76,6 @@ export default async function transmissionProxyHandler(req: ApiRequest, res: Api
         return res.status(500).send({ error: { message: "Error getting data from Transmission", url, data } });
     }
 
-    if (contentType) res.setHeader("Content-Type", contentType);
+    res.setHeader("Content-Type", "application/json");
     return res.status(status).send(data);
 }

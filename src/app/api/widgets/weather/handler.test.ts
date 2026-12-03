@@ -50,7 +50,7 @@ describe("app/api/widgets/weatherapi/handler", () => {
         await handler(req, res as ApiResponse);
 
         expect(cachedRequest).toHaveBeenCalledWith(
-            "http://api.weatherapi.com/v1/current.json?q=1,2&key=from-widget&lang=en",
+            "https://api.weatherapi.com/v1/current.json?q=1,2&key=from-widget&lang=en",
             1
         );
         expect(res.body).toEqual({ ok: true });
@@ -67,7 +67,7 @@ describe("app/api/widgets/weatherapi/handler", () => {
         await handler(req, res as ApiResponse);
 
         expect(cachedRequest).toHaveBeenCalledWith(
-            "http://api.weatherapi.com/v1/current.json?q=1,2&key=from-settings&lang=en",
+            "https://api.weatherapi.com/v1/current.json?q=1,2&key=from-settings&lang=en",
             2
         );
     });

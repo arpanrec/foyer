@@ -4,6 +4,7 @@ import { useContext } from "react";
 import { SettingsContext } from "@/utils/contexts/settings";
 import { ThemeContext } from "@/utils/contexts/theme";
 import { absoluteImageUrl, proxiedImageUrl } from "@/utils/image-url";
+import selfhstIcons from "@/utils/selfhst-icons";
 
 // Every icon is served by the Foyer server (/api/icons), so the browser never contacts a CDN
 const iconSets = new Set(["mdi", "si"]);
@@ -36,6 +37,10 @@ export default function ResolvedIcon({ icon, width = 32, height = 32, alt = "log
                 alt={alt}
             />
         );
+    }
+
+    if (selfhstIcons.has(icon.replace(".svg", "").replace(".png", "").replace(".webp", ""))) {
+        icon = `sh-${icon}`;
     }
 
     // check mdi- or si- prefixed icons

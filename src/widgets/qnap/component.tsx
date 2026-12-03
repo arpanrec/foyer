@@ -40,11 +40,15 @@ export default function Component({ service }: WidgetProps<QnapOptions>) {
 
     if (Array.isArray(statusData.volume.volumeUseList.volumeUse)) {
         if (widget.volume) {
-            const volumeSelected = statusData.volume.volumeList.volume.findIndex(
+            const volumeSelected = statusData.volume.volumeList.volume.find(
                 (vl) => vl.volumeLabel._cdata === widget.volume
             );
-            const volumeUse =
-                volumeSelected === -1 ? undefined : statusData.volume.volumeUseList.volumeUse[volumeSelected];
+            // volumeUseList is not in the same order as volumeList, so match the entries by volumeValue
+            const volumeUse = volumeSelected
+                ? statusData.volume.volumeUseList.volumeUse.find(
+                      (vu) => vu.volumeValue?._cdata === volumeSelected.volumeValue?._cdata
+                  )
+                : undefined;
             if (volumeUse) {
                 volumeTotalSize = Number(volumeUse.total_size._cdata);
                 volumeFreeSize = Number(volumeUse.free_size._cdata);

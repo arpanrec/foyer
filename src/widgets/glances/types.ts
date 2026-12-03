@@ -7,13 +7,16 @@ export type GlancesOptions = {
     pointsLimit?: number | undefined;
     version?: number | undefined;
     diskUnits?: string | undefined;
+    chartMin?: number | string | undefined;
+    chartMax?: number | string | undefined;
     hideErrors?: boolean | undefined;
 };
 
 export type GlancesMetricProps = WidgetProps<GlancesOptions>;
 
 export type ChartDataPoint = {
-    value: number;
+    // null until the first reading arrives, so the chart and tooltip skip the empty slots
+    value: number | null;
 };
 
 export type ChartDualDataPoint = {

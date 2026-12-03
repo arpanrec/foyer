@@ -23,16 +23,6 @@ async function loadTranslations() {
     return import("@/utils/config/translations");
 }
 
-describe("normalizeLanguage", () => {
-    it("maps legacy codes to locale folders and defaults to English", async () => {
-        const { normalizeLanguage } = await loadTranslations();
-
-        expect(normalizeLanguage("zh-CN")).toBe("zh-Hans");
-        expect(normalizeLanguage("de")).toBe("de");
-        expect(normalizeLanguage(undefined)).toBe("en");
-    });
-});
-
 describe("getTranslations", () => {
     beforeEach(() => {
         logger.warn.mockClear();

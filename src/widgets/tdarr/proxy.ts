@@ -29,7 +29,7 @@ export default async function tdarrProxyHandler(req: ApiRequest, res: ApiRespons
         headers["x-api-key"] = `${widget.key}`;
     }
     const url = new URL(formatApiCall(widgets[widget.type]!.api ?? "", { endpoint: undefined, ...widget }));
-    const [status, contentType, data] = await httpProxy(url, {
+    const [status, , data] = await httpProxy(url, {
         method: "POST",
         body: JSON.stringify({
             data: {
@@ -46,6 +46,6 @@ export default async function tdarrProxyHandler(req: ApiRequest, res: ApiRespons
         return res.status(500).send({ error: { message: "Error getting data from Tdarr", url, data } });
     }
 
-    if (contentType) res.setHeader("Content-Type", contentType);
+    res.setHeader("Content-Type", "application/json");
     return res.status(status).send(data);
 }

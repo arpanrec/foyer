@@ -45,7 +45,7 @@ export default async function jellyfinProxyHandler(req: ApiRequest, res: ApiResp
         headers,
     };
 
-    const [status, contentType, data] = await httpProxy(url, params);
+    const [status, , data] = await httpProxy(url, params);
 
     let resultData = data;
 
@@ -71,6 +71,6 @@ export default async function jellyfinProxyHandler(req: ApiRequest, res: ApiResp
         if (map) resultData = map(resultData);
     }
 
-    if (contentType) res.setHeader("Content-Type", contentType);
+    res.setHeader("Content-Type", status === 200 ? "application/json" : "text/plain; charset=utf-8");
     return res.status(status).send(resultData);
 }

@@ -55,6 +55,10 @@ vi.mock("@/widgets/widgets", () => ({
             api: "{url}/{endpoint}",
             proxyHandler: calendarProxy,
         },
+        customapi: {
+            api: "{url}",
+            proxyHandler: handlerFn.handler,
+        },
         unifi_console: {
             api: "{url}/{endpoint}",
             proxyHandler: handlerFn.handler,
@@ -68,6 +72,7 @@ function createMockRes() {
     const res = {
         statusCode: 200,
         body: undefined as Record<string, unknown> | undefined,
+        headers: {} as Record<string, string>,
         status: (code: number) => {
             res.statusCode = code;
             return res;
@@ -82,7 +87,10 @@ function createMockRes() {
         },
         write: () => res,
         end: () => res,
-        setHeader: vi.fn(),
+        setHeader: vi.fn((name: string, value: string) => {
+            res.headers[name] = value;
+            return res;
+        }),
         getHeader: () => undefined,
         writeHead: () => res,
         redirect: () => res,
@@ -93,6 +101,30 @@ function createMockRes() {
 describe("app/api/services/proxy/handler", () => {
     beforeEach(() => {
         vi.clearAllMocks();
+    });
+
+    it.each([
+        ["customapi", "generic"],
+        ["calendar", "calendar"],
+    ])("sandboxes HTML returned by a %s proxy", async (type, proxy) => {
+        getServiceWidget.mockResolvedValue({ type });
+        const upstreamBody = "<script>document.title='unsafe'</script>";
+        const proxyHandler = proxy === "calendar" ? calendarProxy : handlerFn.handler;
+        proxyHandler.mockImplementation(async (_req, res) => {
+            res.setHeader("Content-Type", "text/html");
+            return res.status(201).send(upstreamBody);
+        });
+
+        const req = { method: "GET", query: { group: "g", service: "s", index: "0" } };
+        const res = createMockRes();
+
+        await servicesProxy(req, res);
+
+        expect(res.statusCode).toBe(201);
+        expect(res.body).toBe(upstreamBody);
+        expect(res.headers["Content-Type"]).toBe("text/html");
+        expect(res.headers["Content-Security-Policy"]).toBe("sandbox; default-src 'none'");
+        expect(res.headers["X-Content-Type-Options"]).toBe("nosniff");
     });
 
     it("maps opaque endpoints using widget.mappings and calls the handler", async () => {

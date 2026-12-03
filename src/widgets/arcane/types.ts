@@ -1,5 +1,6 @@
 export type ArcaneOptions = {
     env?: string | number;
+    version?: number;
 };
 
 // Arcane answers a failed call with a body carrying `detail`

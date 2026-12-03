@@ -77,6 +77,9 @@ function getSafeSegments(rawSegments: ApiQueryValue, allowedSegments: string[] |
  * @param res The API response.
  */
 async function handler(req: ApiRequest, res: ApiResponse) {
+    res.setHeader("Content-Security-Policy", "sandbox; default-src 'none'");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+
     try {
         const { service, group, index } = req.query;
         const serviceWidget = await getServiceWidget(group, service, index);

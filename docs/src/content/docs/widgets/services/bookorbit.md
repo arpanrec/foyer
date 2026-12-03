@@ -5,12 +5,15 @@ description: BookOrbit Widget Configuration
 
 Learn more about [BookOrbit](https://github.com/bookorbit/bookorbit).
 
+API key authentication requires BookOrbit 3.8.0 or later.
+
 ```jsonc
 "widget": {
     "type": "bookorbit",
     "url": "http://bookorbit.host.or.ip:3000",
-    "username": "username",
-    "password": "password", // betterleaks:allow
+    "username": "username", // optional, if not using an API key
+    "password": "password", // optional, if not using an API key betterleaks:allow
+    "key": "bookorbitapikey", // optional, takes precedence over username/password betterleaks:allow
     "fields": ["books", "authors", "reading", "finished"], // optional
 },
 ```

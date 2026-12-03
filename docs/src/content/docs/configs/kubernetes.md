@@ -85,6 +85,10 @@ A blank string as a podSelector does not deactivate it, but will actually select
 
 Foyer features automatic service discovery by Ingress annotations. All configuration options can be applied using typical annotation syntax, beginning with `foyer.arpanrec.com/`.
 
+:::danger
+Discovery annotations are Foyer configuration. Users who can edit discovered resources should be trusted to configure Foyer, including widget request destinations and the credentials written in the annotations.
+:::
+
 ```yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress

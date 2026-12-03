@@ -38,7 +38,7 @@ export default async function photoprismProxyHandler(req: ApiRequest, res: ApiRe
         });
     }
 
-    const [status, contentType, data] = await httpProxy(url, { method: "POST", headers, body });
+    const [status, , data] = await httpProxy(url, { method: "POST", headers, body });
 
     if (status !== 200) {
         logger.error("HTTP %d getting data from PhotoPrism. Data: %s", status, data);
@@ -47,6 +47,5 @@ export default async function photoprismProxyHandler(req: ApiRequest, res: ApiRe
 
     const json = asJson<PhotoprismSession>(data);
 
-    if (contentType) res.setHeader("Content-Type", contentType);
     return res.status(200).send(json?.config?.count);
 }

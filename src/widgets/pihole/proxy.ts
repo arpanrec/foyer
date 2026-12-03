@@ -5,7 +5,7 @@ import { errorMessage } from "@/utils/error";
 import createLogger from "@/utils/logger";
 import { asJson, formatApiCall } from "@/utils/proxy/api-helpers";
 import { httpProxy } from "@/utils/proxy/http";
-import { cachedSession, type SessionLogin } from "@/utils/proxy/session";
+import { cachedSession, dropSession, type SessionLogin } from "@/utils/proxy/session";
 import type { PiholeAuthResponse, PiholeOptions, PiholeV6Summary } from "@/widgets/pihole/types";
 import widgets from "@/widgets/widgets";
 
@@ -87,12 +87,21 @@ export default async function piholeProxyHandler(req: ApiRequest, res: ApiRespon
         } else {
             logger.debug("Pi-hole request is unauthenticated");
         }
-        [status, , data] = await httpProxy(
-            formatApiCall(apiTemplate(widgets[widget.type]!.api), { ...widget, endpoint }),
-            {
-                headers,
+        const url = formatApiCall(apiTemplate(widgets[widget.type]!.api), { ...widget, endpoint });
+        [status, , data] = await httpProxy(url, { headers });
+
+        if ((status === 401 || status === 403) && widget.key) {
+            logger.info("Pi-hole API rejected the session for service '%s', logging in again", service);
+            const sessionKey = `${sessionSIDCacheKey}.${service}`;
+            await dropSession(sessionKey);
+            const newSid = await cachedSession(sessionKey, () => fetchLogin(widget));
+            if (!newSid) {
+                return res.status(500).json({ error: "Failed to authenticate with Pi-hole" });
             }
-        );
+
+            // retry the request, now with the new session
+            [status, , data] = await httpProxy(url, { headers: { ...headers, "X-FTL-SID": newSid } });
+        }
 
         if (status !== 200) {
             logger.error("Error calling Pi-Hole API: %d. Data: %s", status, data);

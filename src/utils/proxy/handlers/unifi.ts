@@ -133,7 +133,7 @@ export default function createUnifiProxyHandler({
         const params = { method: "GET", headers };
         setCookieHeader(url, params);
 
-        let [status, contentType, data, responseHeaders] = await httpProxy(url, params);
+        let [status, , data, responseHeaders] = await httpProxy(url, params);
 
         if (status === 401 && shouldAttemptLogin({ widget, req, responseHeaders })) {
             logger.debug("UniFi request was rejected, attempting login.");
@@ -142,7 +142,7 @@ export default function createUnifiProxyHandler({
                 csrfToken = responseHeaders["x-csrf-token"];
             }
 
-            [status, contentType, data, responseHeaders] = await login({
+            [status, , data, responseHeaders] = await login({
                 api,
                 csrfToken,
                 endpoint: getLoginEndpoint({ prefix, req, widget }),
@@ -162,7 +162,7 @@ export default function createUnifiProxyHandler({
             addCookieToJar(url, responseHeaders);
             setCookieHeader(url, params, { overwrite: true });
 
-            [status, contentType, data, responseHeaders] = await httpProxy(url, params);
+            [status, , data, responseHeaders] = await httpProxy(url, params);
         }
 
         if (status !== 200) {
@@ -170,9 +170,7 @@ export default function createUnifiProxyHandler({
             return res.status(status).json({ error: { message: `HTTP Error ${status}`, url, data } });
         }
 
-        if (contentType) {
-            res.setHeader("Content-Type", contentType);
-        }
+        res.setHeader("Content-Type", "application/json");
 
         return res.status(status).send(data);
     };

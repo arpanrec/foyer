@@ -61,7 +61,8 @@ describe("app/auth/signin", () => {
             />
         );
 
-        expect(screen.getByText("Authentication error")).toBeInTheDocument();
+        expect(screen.getByText("auth.authenticationError")).toBeInTheDocument();
+        expect(screen.getByText("auth.authenticationErrorDescription")).toBeInTheDocument();
 
         await waitFor(() => {
             expect(document.documentElement.classList.contains("dark")).toBe(true);
@@ -84,8 +85,25 @@ describe("app/auth/signin", () => {
             />
         );
 
-        expect(screen.getByText("Sign in")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: /login via oidc/i })).toBeInTheDocument();
+        expect(screen.getByText("auth.loginRequired")).toBeInTheDocument();
+        expect(screen.getByText("auth.loginDescription")).toBeInTheDocument();
+        expect(screen.getByText("auth.signIn")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /auth\.loginVia/i })).toBeInTheDocument();
+    });
+
+    it("renders the password form and error message when the provider rejected the password", () => {
+        routerQuery["error"] = "CredentialsSignin";
+
+        render(
+            <SignInPage
+                providers={{ credentials: { id: "credentials", name: "Password", type: "credentials" } }}
+                settings={SETTINGS}
+            />
+        );
+
+        expect(screen.getByText("auth.password")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /auth\.signIn/i })).toBeInTheDocument();
+        expect(screen.getByText("auth.invalidPassword")).toBeInTheDocument();
     });
 
     it("redirects to the provider when auto-login is enabled", () => {
@@ -94,8 +112,8 @@ describe("app/auth/signin", () => {
         render(<SignInPage providers={OIDC_PROVIDERS} settings={SETTINGS} autoLogin />);
 
         expect(signInMock).toHaveBeenCalledWith("foyer-oidc", { callbackUrl: "/some/page" });
-        expect(screen.getByText(/redirecting to foyer oidc/i)).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: /login via/i })).not.toBeInTheDocument();
+        expect(screen.getByText(/auth\.redirecting/i)).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /auth\.loginVia/i })).not.toBeInTheDocument();
     });
 
     it("does not auto-login when the provider returned an error", () => {
@@ -104,7 +122,7 @@ describe("app/auth/signin", () => {
         render(<SignInPage providers={OIDC_PROVIDERS} settings={SETTINGS} autoLogin />);
 
         expect(signInMock).not.toHaveBeenCalled();
-        expect(screen.getByRole("button", { name: /login via foyer oidc/i })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /auth\.loginVia/i })).toBeInTheDocument();
     });
 
     it("does not auto-login when it is explicitly disabled in the url", () => {
@@ -113,7 +131,7 @@ describe("app/auth/signin", () => {
         render(<SignInPage providers={OIDC_PROVIDERS} settings={SETTINGS} autoLogin />);
 
         expect(signInMock).not.toHaveBeenCalled();
-        expect(screen.getByRole("button", { name: /login via foyer oidc/i })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /auth\.loginVia/i })).toBeInTheDocument();
     });
 
     it("redirects once under strict mode, rather than tripping its own loop guard", () => {

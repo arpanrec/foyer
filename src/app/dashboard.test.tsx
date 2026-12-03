@@ -93,8 +93,10 @@ vi.mock("@/utils/hooks/window-focus", () => ({
 }));
 
 vi.mock("@/components/bookmarks/group", () => ({
-    default: ({ bookmarks }: { bookmarks?: { name?: string } }) => (
-        <div data-testid="bookmarks-group">{bookmarks?.name}</div>
+    default: ({ bookmarks, bookmarksStyle }: { bookmarks?: { name?: string }; bookmarksStyle?: string }) => (
+        <div data-testid="bookmarks-group" data-bookmarks-style={bookmarksStyle ?? ""}>
+            {bookmarks?.name}
+        </div>
     ),
 }));
 
@@ -387,6 +389,17 @@ describe("app/dashboard Home behavior", () => {
         expect(screen.getByTestId("quicklaunch")).toHaveTextContent("closed:3");
     });
 
+    it("does not render QuickLaunch or listen for keys when disabled", async () => {
+        await renderIndex({
+            initialSettings: { title: "Foyer", layout: {} },
+            settings: { title: "Foyer", layout: {}, language: "en", quicklaunch: { disabled: true } },
+        });
+
+        expect(await screen.findByTestId("services-group")).toBeInTheDocument();
+        fireEvent.keyDown(document.body, { key: "a" });
+        expect(screen.queryByTestId("quicklaunch")).not.toBeInTheDocument();
+    });
+
     it("opens search on space without seeding the query with whitespace", async () => {
         await renderIndex({
             initialSettings: { title: "Foyer", layout: {} },
@@ -410,6 +423,24 @@ describe("app/dashboard Home behavior", () => {
 
         expect(await screen.findByTestId("services-group")).toHaveTextContent("Services");
         expect(screen.getByTestId("bookmarks-group")).toHaveTextContent("Bookmarks");
+    });
+
+    it("passes bookmarksStyle to bookmark groups both inside and outside the layout", async () => {
+        state.bookmarksData = [
+            { name: "In Layout", bookmarks: [] },
+            { name: "Bottom Section", bookmarks: [] },
+        ];
+
+        await renderIndex({
+            initialSettings: { title: "Foyer", layout: { "In Layout": {} } },
+            settings: { title: "Foyer", layout: { "In Layout": {} }, bookmarksStyle: "icons", language: "en" },
+        });
+
+        const groups = await screen.findAllByTestId("bookmarks-group");
+        expect(groups).toHaveLength(2);
+        for (const group of groups) {
+            expect(group).toHaveAttribute("data-bookmarks-style", "icons");
+        }
     });
 
     it("renders tab navigation and filters groups by active tab", async () => {

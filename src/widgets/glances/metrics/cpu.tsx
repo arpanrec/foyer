@@ -7,7 +7,12 @@ import useWidgetAPI from "@/utils/proxy/use-widget-api";
 import Block from "@/widgets/glances/components/block";
 import Container from "@/widgets/glances/components/container";
 import useDataPoints from "@/widgets/glances/metrics/use-data-points";
-import type { GlancesCpuResponse, GlancesMetricProps, GlancesQuicklookResponse } from "@/widgets/glances/types";
+import type {
+    ChartDataPoint,
+    GlancesCpuResponse,
+    GlancesMetricProps,
+    GlancesQuicklookResponse,
+} from "@/widgets/glances/types";
 
 const Chart = dynamic(() => import("@/widgets/glances/components/chart"), { ssr: false });
 
@@ -20,7 +25,7 @@ export default function Component({ service }: GlancesMetricProps) {
     const { chart, refreshInterval = defaultInterval, pointsLimit = defaultPointsLimit, version = 3 } = widget;
     const apiVersion = parseVersionForUrl(version, 3);
 
-    const [dataPoints, addDataPoint] = useDataPoints(pointsLimit, { value: 0 });
+    const [dataPoints, addDataPoint] = useDataPoints<ChartDataPoint>(pointsLimit, { value: null });
 
     const handleData = useCallback(
         (newData: GlancesCpuResponse | undefined) => {
@@ -59,6 +64,8 @@ export default function Component({ service }: GlancesMetricProps) {
         <Container chart={chart}>
             {chart && (
                 <Chart
+                    chartMin={widget.chartMin}
+                    chartMax={widget.chartMax}
                     dataPoints={dataPoints}
                     label={[t("resources.used")]}
                     formatter={(value) =>

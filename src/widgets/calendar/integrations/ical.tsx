@@ -7,6 +7,24 @@ import Error from "@/components/services/widget/error";
 import useWidgetAPI from "@/utils/proxy/use-widget-api";
 import type { CalendarEventsMap, IcalResponse, IntegrationProps } from "@/widgets/calendar/types";
 
+// The occurrence as a date in the display timezone. A date with its own zone keeps its instant; a floating time or an
+// all-day date is read in its event's TZID when the feed has no VTIMEZONE for it, and otherwise in the display timezone.
+export function toDateTime(icalDate: ICAL.Time, timezone?: string | undefined, sourceTimezone?: string | undefined) {
+    const zone = timezone || "local";
+    if (!icalDate.isDate && icalDate.zone?.tzid !== "floating") {
+        return DateTime.fromJSDate(icalDate.toJSDate(), { zone });
+    }
+
+    // Handle missing VTIMEZONE
+    const value = icalDate.toString();
+    const sourceZone = icalDate.isDate ? zone : sourceTimezone || zone;
+    const date = DateTime.fromISO(value, { zone: sourceZone });
+    if (!date.isValid) {
+        return DateTime.fromISO(value, { zone });
+    }
+    return date.setZone(zone);
+}
+
 function simpleHash(str: string) {
     let hash = 0;
     const prime = 31;
@@ -19,15 +37,17 @@ function simpleHash(str: string) {
 }
 
 function buildEvent(event: ICAL.Component, type: string) {
+    const startProperty =
+        event.getFirstProperty("dtstart") || event.getFirstProperty("due") || event.getFirstProperty("completed");
+    const tzid: unknown = startProperty?.getParameter("tzid");
+
     return {
         id: event.getFirstPropertyValue("uid") as string | null,
         type,
         title: (event.getFirstPropertyValue("summary") as string | null) ?? "",
         rrule: event.getFirstPropertyValue("rrule") as ICAL.Recur | null,
-        dtstart:
-            ((event.getFirstPropertyValue("dtstart") ||
-                event.getFirstPropertyValue("due") ||
-                event.getFirstPropertyValue("completed")) as ICAL.Time | null) || ICAL.Time.now(), // handles events without a date
+        dtstart: (startProperty?.getFirstValue() as ICAL.Time | null | undefined) || ICAL.Time.now(), // handles events without a date
+        sourceTimezone: typeof tzid === "string" ? tzid : undefined,
         dtend:
             ((event.getFirstPropertyValue("dtend") ||
                 event.getFirstPropertyValue("due") ||
@@ -38,7 +58,7 @@ function buildEvent(event: ICAL.Component, type: string) {
     };
 }
 
-type ParsedIcalEvent = ReturnType<typeof buildEvent>;
+type ParsedIcalEvent = ReturnType<typeof buildEvent> & { recurringEvent?: ICAL.Event };
 
 export default function Integration({ config, params, setEvents, hideErrors, timezone }: IntegrationProps) {
     const { t } = useTranslation();
@@ -60,8 +80,37 @@ export default function Integration({ config, params, setEvents, hideErrors, tim
 
         const jCal = ICAL.parse(icalData.data);
         const vCalendar = new ICAL.Component(jCal);
-        const parsedEvents = [
-            ...vCalendar.getAllSubcomponents("vevent").map((event) => buildEvent(event, "vevent")),
+
+        // Use RECURRENCE-ID to keep track of exceptions and relate them to their recurring master events
+        const recurringMasters = new Map<string, ICAL.Event>();
+        const exceptionEvents: ICAL.Event[] = [];
+        const plainComponents: ICAL.Component[] = [];
+        vCalendar.getAllSubcomponents("vevent").forEach((component) => {
+            // Empty list stops ical.js from relating every RECURRENCE-ID in the calendar, regardless of UID
+            const icalEvent = new ICAL.Event(component, { exceptions: [] });
+            if (icalEvent.isRecurrenceException()) {
+                exceptionEvents.push(icalEvent);
+            } else if (icalEvent.isRecurring()) {
+                recurringMasters.set(icalEvent.uid, icalEvent);
+            } else {
+                plainComponents.push(component);
+            }
+        });
+        exceptionEvents.forEach((exception) => {
+            const master = recurringMasters.get(exception.uid);
+            if (master) {
+                master.relateException(exception);
+            } else {
+                plainComponents.push(exception.component); // e.g. override so show on its own
+            }
+        });
+
+        const parsedEvents: ParsedIcalEvent[] = [
+            ...[...recurringMasters.values()].map((icalEvent) => ({
+                ...buildEvent(icalEvent.component, "vevent"),
+                recurringEvent: icalEvent,
+            })),
+            ...plainComponents.map((component) => buildEvent(component, "vevent")),
             ...vCalendar.getAllSubcomponents("vtodo").map((todo) => buildEvent(todo, "vtodo")),
         ];
 
@@ -85,18 +134,48 @@ export default function Integration({ config, params, setEvents, hideErrors, tim
         const rangeStart = ICAL.Time.fromJSDate(startDate.toJSDate());
         const rangeEnd = ICAL.Time.fromJSDate(endDate.toJSDate());
 
-        const getOcurrencesFromRange = (event: ParsedIcalEvent) => {
+        const getOcurrencesFromRange = (
+            event: ParsedIcalEvent
+        ): Array<{ date: ICAL.Time; source?: ParsedIcalEvent }> => {
+            // Get all occurrences of the event within the specified range, including moved instances (exceptions)
+            if (event.recurringEvent) {
+                const master = event.recurringEvent;
+                const iterator = master.iterator();
+                const unvisited: Record<string, ICAL.Event> = {
+                    ...(master.exceptions as unknown as Record<string, ICAL.Event>),
+                };
+                const occurrences: Array<{ date: ICAL.Time; source?: ParsedIcalEvent }> = [];
+                const addOccurrence = (date: ICAL.Time, item: ICAL.Event) => {
+                    if (date.compare(rangeStart) >= 0 && date.compare(rangeEnd) < 0) {
+                        occurrences.push({
+                            date,
+                            source: item === master ? event : buildEvent(item.component, "vevent"),
+                        });
+                    }
+                };
+
+                for (let next = iterator.next(); next && next.compare(rangeEnd) < 0; next = iterator.next()) {
+                    delete unvisited[next.toString()];
+                    const { startDate, item } = master.getOccurrenceDetails(next);
+                    addOccurrence(startDate, item);
+                }
+
+                Object.values(unvisited).forEach((exception) => addOccurrence(exception.startDate, exception));
+
+                return occurrences;
+            }
+
             if (!event.rrule) {
                 if (event.dtstart.compare(rangeStart) >= 0 && event.dtend.compare(rangeEnd) <= 0) {
                     if (event.type === "vevent" && event.dtstart.isDate && event.dtend.isDate) {
-                        const occurrences = [];
+                        const occurrences: Array<{ date: ICAL.Time; source?: ParsedIcalEvent }> = [];
                         for (const date = event.dtstart.clone(); date.compare(event.dtend) < 0; date.day += 1) {
-                            occurrences.push(date.clone());
+                            occurrences.push({ date: date.clone() });
                         }
                         return occurrences;
                     }
 
-                    return [event.dtstart];
+                    return [{ date: event.dtstart }];
                 }
 
                 return [];
@@ -104,13 +183,13 @@ export default function Integration({ config, params, setEvents, hideErrors, tim
 
             const iterator = event.rrule.iterator(event.dtstart);
 
-            const occurrences = [];
+            const occurrences: Array<{ date: ICAL.Time; source?: ParsedIcalEvent }> = [];
             for (let next = iterator.next(); next && next.compare(rangeEnd) < 0; next = iterator.next()) {
                 if (next.compare(rangeStart) < 0) {
                     continue;
                 }
 
-                occurrences.push(next.clone());
+                occurrences.push({ date: next.clone() });
             }
 
             return occurrences;
@@ -120,10 +199,10 @@ export default function Integration({ config, params, setEvents, hideErrors, tim
         events.forEach((event) => {
             const occurrences = getOcurrencesFromRange(event);
 
-            occurrences.forEach((icalDate) => {
-                const date = icalDate.toJSDate();
+            occurrences.forEach(({ date: icalDate, source = event }) => {
+                const eventDate = toDateTime(icalDate, timezone, source.sourceTimezone);
 
-                const occurrenceTimestamp = date.getTime();
+                const occurrenceTimestamp = icalDate.toJSDate().getTime();
                 const eventIdentifier =
                     event.id ??
                     simpleHash(
@@ -131,7 +210,7 @@ export default function Integration({ config, params, setEvents, hideErrors, tim
                     );
                 const hash = simpleHash(`${eventIdentifier}-${occurrenceTimestamp}`);
 
-                let title = event.title;
+                let title = source.title;
                 if (showName) {
                     title = `${config.name}: ${title}`;
                 }
@@ -141,17 +220,17 @@ export default function Integration({ config, params, setEvents, hideErrors, tim
                         return event.status === "COMPLETED";
                     }
 
-                    return DateTime.fromJSDate(date) < DateTime.now();
+                    return eventDate < DateTime.now();
                 };
 
                 eventsToAdd[hash] = {
                     title,
-                    date: DateTime.fromJSDate(date),
+                    date: eventDate,
                     color: config?.color ?? "zinc",
                     isCompleted: getIsCompleted(),
-                    additional: event.location,
+                    additional: source.location,
                     type: "ical",
-                    url: event.url,
+                    url: source.url,
                 };
             });
         });

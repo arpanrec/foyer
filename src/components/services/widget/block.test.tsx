@@ -1,6 +1,16 @@
 // @vitest-environment jsdom
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next-i18next/pages", () => ({
+    useTranslation: () => ({
+        t: (key: string, options?: { returnObjects?: boolean }) => {
+            if (key === "plex") return options?.returnObjects ? { streams: "Active Streams" } : "translation error";
+            if (key === "test.translated") return "Translated label";
+            return key;
+        },
+    }),
+}));
 
 import Block from "@/components/services/widget/block";
 import { BlockHighlightContext } from "@/components/services/widget/highlight-context";
@@ -77,5 +87,17 @@ describe("components/services/widget/block", () => {
         expect(el).not.toBeNull();
         expect(el?.getAttribute("data-highlight-level")).toBe("warn");
         expect(el?.className).toContain("warn-class");
+    });
+
+    it("shows a literal label when its translation key resolves to an object", () => {
+        const { container } = renderWithProviders(<Block label="plex" value="1" />, { settings: {} });
+
+        expect(container.querySelector(".service-block-label")).toHaveTextContent("plex");
+    });
+
+    it("still translates labels that resolve to strings", () => {
+        const { container } = renderWithProviders(<Block label="test.translated" value="1" />, { settings: {} });
+
+        expect(container.querySelector(".service-block-label")).toHaveTextContent("Translated label");
     });
 });

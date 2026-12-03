@@ -77,7 +77,7 @@ export default async function backrestProxyHandler(req: ApiRequest, res: ApiResp
     const url = new URL(formatApiCall(api, { endpoint, ...widget }));
 
     try {
-        const [status, contentType, data] = await httpProxy(url, {
+        const [status, , data] = await httpProxy(url, {
             method: "POST",
             body: JSON.stringify({}),
             headers,
@@ -88,13 +88,13 @@ export default async function backrestProxyHandler(req: ApiRequest, res: ApiResp
             return res.status(500).send({ error: { message: "Error getting data from Backrest", url, data } });
         }
 
-        if (contentType) res.setHeader("Content-Type", "application/json");
         const plans = asJson<BackrestSummaryDashboard>(data).planSummaries;
         if (!Array.isArray(plans)) {
             logger.error("Invalid plans data: %s", JSON.stringify(plans));
             return res.status(500).send({ error: { message: "Invalid plans data", url, data } });
         }
         const response = buildResponse(plans as BackrestPlan[]);
+        res.setHeader("Content-Type", "application/json");
         return res.status(status).send(response);
     } catch (error) {
         logger.error("Exception calling Backrest API: %s", errorMessage(error));

@@ -27,7 +27,7 @@ export default async function xteveProxyHandler(req: ApiRequest, res: ApiRespons
     const payload: Record<string, unknown> = { cmd: "status" };
 
     if (widget.username && widget.password) {
-        const [status, _contentType, data] = await httpProxy(url, {
+        const [status, , data] = await httpProxy(url, {
             method,
             body: JSON.stringify({
                 cmd: "login",
@@ -52,7 +52,7 @@ export default async function xteveProxyHandler(req: ApiRequest, res: ApiRespons
         payload["token"] = json.token;
     }
 
-    const [status, contentType, data] = await httpProxy(url, {
+    const [status, , data] = await httpProxy(url, {
         method,
         body: JSON.stringify(payload),
     });
@@ -62,6 +62,6 @@ export default async function xteveProxyHandler(req: ApiRequest, res: ApiRespons
         return res.status(status).json({ error: { message: `HTTP Error ${status}`, url, data } });
     }
 
-    if (contentType) res.setHeader("Content-Type", contentType);
+    res.setHeader("Content-Type", "application/json");
     return res.status(status).send(data);
 }

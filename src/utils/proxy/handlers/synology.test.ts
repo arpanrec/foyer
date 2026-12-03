@@ -151,7 +151,7 @@ describe("utils/proxy/handlers/synology", () => {
         expect(httpProxy).toHaveBeenCalledTimes(2);
     });
 
-    it("returns non-200 proxy responses as-is (with content-type)", async () => {
+    it("returns non-200 proxy responses as plain text", async () => {
         getServiceWidget.mockResolvedValue({ type: "synology", url: "http://nas", username: "u", password: "p" });
 
         httpProxy
@@ -162,14 +162,14 @@ describe("utils/proxy/handlers/synology", () => {
                     JSON.stringify({ data: { "SYNO.DownloadStation2.Task": { path: "entry.cgi", maxVersion: 2 } } })
                 ),
             ])
-            .mockResolvedValueOnce([503, "text/plain", Buffer.from("nope")]);
+            .mockResolvedValueOnce([503, "text/html", Buffer.from("nope")]);
 
         const req = { query: { group: "g", service: "svc", endpoint: "download", index: "0" } };
         const res = createMockRes();
 
         await synologyProxyHandler(req, res as ApiResponse);
 
-        expect(res.headers["Content-Type"]).toBe("text/plain");
+        expect(res.headers["Content-Type"]).toBe("text/plain; charset=utf-8");
         expect(res.statusCode).toBe(503);
         expect(res.body).toEqual(Buffer.from("nope"));
     });
@@ -203,7 +203,7 @@ describe("utils/proxy/handlers/synology", () => {
         expect(res.body).toEqual({ error: "Unrecognized API name: SYNO.DownloadStation2.Task" });
     });
 
-    it("includes a 2FA hint when authentication fails with a 403+ error code", async () => {
+    it("returns a generic authentication error when login fails", async () => {
         getServiceWidget.mockResolvedValue({ type: "synology", url: "http://nas", username: "u", password: "p" });
 
         httpProxy
@@ -245,7 +245,8 @@ describe("utils/proxy/handlers/synology", () => {
         await synologyProxyHandler(req, res as ApiResponse);
 
         expect(res.statusCode).toBe(500);
-        expect(res.body).toEqual(expect.objectContaining({ code: 403, error: expect.stringContaining("2FA") }));
+        expect(res.body).toEqual({ code: 403, error: "Authentication failed, check the DSM logs for details." });
+        expect(logger.warn).toHaveBeenCalledWith("Unable to login to %s.  Code: %d", "http://nas/webapi/auth.cgi", 403);
     });
 
     it("handles non-200 login responses and surfaces a synology error code", async () => {
@@ -338,6 +339,70 @@ describe("utils/proxy/handlers/synology", () => {
 
         expect(res.statusCode).toBe(500);
         expect(res.body).toEqual({ code: 106, error: "Session timeout." });
+    });
+
+    function mockLoginFlow(authInfo: unknown = { data: { "SYNO.API.Auth": { path: "auth.cgi", maxVersion: 7 } } }) {
+        httpProxy
+            // info query for mapping api name
+            .mockResolvedValueOnce([
+                200,
+                "application/json",
+                Buffer.from(
+                    JSON.stringify({
+                        data: {
+                            "SYNO.DownloadStation2.Task": { path: "entry.cgi", maxVersion: 2 },
+                            "SYNO.API.Auth": { path: "auth.cgi", maxVersion: 7 },
+                        },
+                    })
+                ),
+            ])
+            // api call returns success false -> triggers login
+            .mockResolvedValueOnce([
+                200,
+                "application/json",
+                Buffer.from(JSON.stringify({ success: false, error: { code: 106 } })),
+            ])
+            // info query for auth api name
+            .mockResolvedValueOnce([200, "application/json", Buffer.from(JSON.stringify(authInfo))])
+            // login success
+            .mockResolvedValueOnce([200, "application/json", Buffer.from(JSON.stringify({ success: true }))])
+            // retry succeeds
+            .mockResolvedValueOnce([200, "application/json", Buffer.from(JSON.stringify({ success: true, data: {} }))]);
+    }
+
+    it("url-encodes the username and password in the login request", async () => {
+        getServiceWidget.mockResolvedValue({
+            type: "synology",
+            url: "http://nas",
+            username: "us&er",
+            password: "p&a+s s#%{url}",
+        });
+        mockLoginFlow();
+
+        const req = { query: { group: "g", service: "svc", endpoint: "download", index: "0" } };
+        const res = createMockRes();
+
+        await synologyProxyHandler(req, res as ApiResponse);
+
+        const loginUrl = String(httpProxy.mock.calls[3]![0]);
+        const params = new URL(loginUrl).searchParams;
+        expect(params.get("account")).toBe("us&er");
+        expect(params.get("passwd")).toBe("p&a+s s#%{url}");
+        expect(loginUrl).toContain("&account=us%26er&passwd=p%26a%2Bs%20s%23%25%7Burl%7D&");
+    });
+
+    it("sends empty credentials to the default auth path when the widget has none and DSM omits the auth API", async () => {
+        getServiceWidget.mockResolvedValue({ type: "synology", url: "http://nas" });
+        mockLoginFlow({ data: {} });
+
+        const req = { query: { group: "g", service: "svc", endpoint: "download", index: "0" } };
+        const res = createMockRes();
+
+        await synologyProxyHandler(req, res as ApiResponse);
+
+        const loginUrl = String(httpProxy.mock.calls[3]![0]);
+        expect(loginUrl).toContain("http://nas/webapi/entry.cgi?api=SYNO.API.Auth&version=7&");
+        expect(loginUrl).toContain("&account=&passwd=&");
     });
 
     it.each([

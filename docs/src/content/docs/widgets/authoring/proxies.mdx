@@ -7,6 +7,8 @@ import { TabItem, Tabs } from "@astrojs/starlight/components";
 
 Foyer includes a set of built-in proxy handlers that can be used to fetch data from an API. We will go over how to use these proxy handlers and briefly cover how to create your own.
 
+All service widget proxy responses include a sandboxed Content Security Policy and `X-Content-Type-Options: nosniff`. Foyer's widget fetcher parses proxy responses as JSON. Custom handlers should return JSON for both widget data and errors, even when the upstream sends another format.
+
 ## How Proxying Works
 
 The browser never receives service credentials. It sends only the service group, the service name, the widget index and an endpoint name. The server looks up the full widget configuration, builds the upstream request, and returns the response.

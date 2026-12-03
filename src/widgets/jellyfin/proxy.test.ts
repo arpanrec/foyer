@@ -97,4 +97,18 @@ describe("widgets/jellyfin/proxy", () => {
         expect(res.statusCode).toBe(204);
         expect(res.end).toHaveBeenCalled();
     });
+
+    it("returns plain text content-type for non-200 error responses", async () => {
+        getServiceWidget.mockResolvedValue({ type: "jellyfin", url: "http://jf", key: "abc" });
+        httpProxy.mockResolvedValueOnce([500, "text/html", Buffer.from("boom")]);
+
+        const req = { method: "GET", query: { group: "g", service: "svc", endpoint: "Users", index: "0" } };
+        const res = createMockRes();
+
+        await jellyfinProxyHandler(req, res as ApiResponse);
+
+        expect(res.statusCode).toBe(500);
+        expect(res.headers["Content-Type"]).toBe("text/plain; charset=utf-8");
+        expect(res.body).toEqual(Buffer.from("boom"));
+    });
 });

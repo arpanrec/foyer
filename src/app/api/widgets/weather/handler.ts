@@ -46,7 +46,7 @@ async function handler(req: ApiRequest, res: ApiResponse) {
         return res.status(400).json({ error: "Missing API key" });
     }
 
-    const apiUrl = `http://api.weatherapi.com/v1/current.json?q=${latitude},${longitude}&key=${apiKey}&lang=${lang}`;
+    const apiUrl = `https://api.weatherapi.com/v1/current.json?q=${latitude},${longitude}&key=${apiKey}&lang=${lang}`;
 
     return weatherRequest(res, logger, "weatherapi", apiUrl, numericQueryValue(cache), weatherApiFailure);
 }

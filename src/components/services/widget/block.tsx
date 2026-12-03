@@ -42,6 +42,8 @@ export default function Block({ value, highlightValue, label, field }: BlockProp
     }, [highlight, highlightConfig]);
 
     const applyToValueOnly = highlight?.valueOnly === true;
+    // A label such as a customapi mapping's "plex" can name a translation group rather than a string; show it as written
+    const translatedLabel: unknown = t(label ?? "", { returnObjects: true });
 
     return (
         <div
@@ -71,7 +73,7 @@ export default function Block({ value, highlightValue, label, field }: BlockProp
                     "service-block-label"
                 )}
             >
-                {t(label ?? "")}
+                {typeof translatedLabel === "string" ? translatedLabel : label}
             </div>
         </div>
     );

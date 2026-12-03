@@ -91,7 +91,7 @@ export default async function beszelProxyHandler(req: ApiRequest, res: ApiRespon
                 },
             });
 
-            const badRequest = [400, 403].includes(status);
+            const badRequest = [400, 401, 403].includes(status);
             const text = Buffer.isBuffer(data) ? data.toString("utf-8") : String(data);
             let isEmpty = false;
 

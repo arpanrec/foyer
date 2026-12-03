@@ -14,12 +14,14 @@ export type QnapSystem = {
 };
 
 export type QnapVolumeUse = {
+    // Pairs the usage entry with its volume in volumeList, whose order can differ
+    volumeValue?: QnapCdata | undefined;
     total_size: QnapCdata;
     free_size: QnapCdata;
 };
 
 export type QnapVolume = {
-    volumeList: { volume: { volumeLabel: QnapCdata }[] };
+    volumeList: { volume: { volumeValue?: QnapCdata | undefined; volumeLabel: QnapCdata }[] };
     volumeUseList: { volumeUse: QnapVolumeUse | QnapVolumeUse[] };
 };
 

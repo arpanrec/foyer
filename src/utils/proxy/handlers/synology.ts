@@ -36,19 +36,9 @@ async function login(loginUrl: string): Promise<ProxyResult> {
 
     const json = asJson<SynologyResponse>(data);
     if (json?.success !== true) {
-        // from page 16: https://global.download.synology.com/download/Document/Software/DeveloperGuide/Os/DSM/All/enu/DSM_Login_Web_API_Guide_enu.pdf
-        /*
-      Code Description
-      400  No such account or incorrect password
-      401  Account disabled
-      402  Permission denied
-      403  2-step verification code required
-      404  Failed to authenticate 2-step verification code
-    */
-        let message = "Authentication failed.";
         const errorCode = typeof json?.error === "object" ? json.error.code : undefined;
-        if (errorCode !== undefined && errorCode >= 403) message += " 2FA enabled.";
-        logger.warn("Unable to login.  Code: %d", errorCode);
+        logger.warn("Unable to login to %s.  Code: %d", loginUrl.split("?")[0], errorCode);
+        const message = "Authentication failed, check the DSM logs for details.";
         return [401, "application/json", JSON.stringify({ code: errorCode, message })];
     }
 
@@ -108,7 +98,13 @@ async function handleUnsuccessfulResponse(
 
     const [apiPath, maxVersion] = await getApiInfo(serviceWidget, AUTH_API_NAME, serviceName);
 
-    const authArgs = { path: apiPath ?? "entry.cgi", maxVersion: maxVersion ?? 7, ...serviceWidget };
+    const authArgs = {
+        path: apiPath ?? "entry.cgi",
+        maxVersion: maxVersion ?? 7,
+        ...serviceWidget,
+        username: encodeURIComponent(serviceWidget.username ?? ""),
+        password: encodeURIComponent(serviceWidget.password ?? ""),
+    };
     const loginUrl = formatApiCall(AUTH_ENDPOINT, authArgs);
 
     const [status, contentType, data] = await login(loginUrl);
@@ -196,17 +192,17 @@ export default async function synologyProxyHandler(req: ApiRequest, res: ApiResp
         maxVersion,
         ...serviceWidget,
     });
-    let [status, contentType, data] = await httpProxy(url);
+    let [status, , data] = await httpProxy(url);
     if (status !== 200) {
         logger.error("HTTP %d calling %s", status, url);
-        if (contentType) res.setHeader("Content-Type", contentType);
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
         return res.status(status).send(data);
     }
 
     let json = asJson<SynologyResponse>(data);
     if (json?.success !== true) {
         logger.debug(`Attempting login to ${serviceWidget.type}`);
-        [status, contentType, data] = await handleUnsuccessfulResponse(serviceWidget, url, service);
+        [status, , data] = await handleUnsuccessfulResponse(serviceWidget, url, service);
         json = asJson<SynologyResponse>(data);
     }
 
@@ -214,6 +210,6 @@ export default async function synologyProxyHandler(req: ApiRequest, res: ApiResp
         data = toError(url, json);
         status = 500;
     }
-    if (contentType) res.setHeader("Content-Type", contentType);
+    res.setHeader("Content-Type", "application/json");
     return res.status(status).send(data);
 }

@@ -24,3 +24,10 @@ paths = [
 description = "Twitch's public web client ID"
 regexTarget = "secret"
 regexes = ['''^kimne78kx3ncx6brgo4mv6wki5h1ko$''']
+
+[[allowlists]]
+description = "Sign-in labels in the translation files: the auth.password and auth.invalidPassword keys hold UI text"
+condition = "AND"
+paths = ['''^public/locales/[^/]+/common\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"(password|invalidPassword)": "[^"]*",?\s*$''']

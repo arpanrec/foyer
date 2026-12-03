@@ -82,4 +82,26 @@ describe("widgets/deluge/component", () => {
         // Only downloading torrents get QueueEntry.
         expect(screen.getAllByTestId("queue-entry").map((el) => el.textContent)).toEqual(["B", "C"]);
     });
+
+    it("orders leech progress entries by progress, highest first", () => {
+        const torrent = (name: string, progress: number) => ({
+            download_payload_rate: 0,
+            upload_payload_rate: 0,
+            total_remaining: 100 - progress,
+            state: "Downloading",
+            progress,
+            eta: 1,
+            name,
+        });
+        useWidgetAPI.mockReturnValue({
+            data: { torrents: { a: torrent("A", 10), b: torrent("B", 90), c: torrent("C", 50) } },
+            error: undefined,
+        });
+
+        renderWithProviders(<Component service={{ widget: { type: "deluge", enableLeechProgress: true } }} />, {
+            settings: { hideErrors: false },
+        });
+
+        expect(screen.getAllByTestId("queue-entry").map((el) => el.textContent)).toEqual(["B", "C", "A"]);
+    });
 });

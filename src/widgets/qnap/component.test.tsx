@@ -57,4 +57,81 @@ describe("widgets/qnap/component", () => {
         // pool% = ((100-50)/100)*100 = 50
         expectBlockValue(container, "qnap.poolUsage", "50");
     });
+
+    const system = {
+        cpu_usage: { _cdata: "10 %" },
+        total_memory: { _cdata: 100 },
+        free_memory: { _cdata: 25 },
+        sys_tempc: { _text: 40 },
+    };
+
+    function renderVolume(volume: unknown, selected: string) {
+        useWidgetAPI.mockReturnValue({ data: { system, volume }, error: undefined });
+        return renderWithProviders(<Component service={{ widget: { type: "qnap", volume: selected } }} />, {
+            settings: { hideErrors: false },
+        });
+    }
+
+    it("shows the selected volume usage when volumeList and volumeUseList orders differ", () => {
+        const volume = {
+            volumeUseList: {
+                volumeUse: [
+                    { volumeValue: { _cdata: 1 }, total_size: { _cdata: "4790" }, free_size: { _cdata: "1480" } },
+                    { volumeValue: { _cdata: 2 }, total_size: { _cdata: "740" }, free_size: { _cdata: "620" } },
+                ],
+            },
+            volumeList: {
+                volume: [
+                    { volumeValue: { _cdata: 2 }, volumeLabel: { _cdata: "Apps" } },
+                    { volumeValue: { _cdata: 1 }, volumeLabel: { _cdata: "FileStore" } },
+                ],
+            },
+        };
+
+        // FileStore is index 1 in volumeList but its usage is index 0 in volumeUseList
+        // volume% = ((4790-1480)/4790)*100 ≈ 69.1, rendered without decimals
+        expectBlockValue(renderVolume(volume, "FileStore").container, "qnap.volumeUsage", "69");
+        // volume% = ((740-620)/740)*100 ≈ 16.2, rendered without decimals
+        expectBlockValue(renderVolume(volume, "Apps").container, "qnap.volumeUsage", "16");
+    });
+
+    it("pairs entries that both lack volumeValue, as older payloads do", () => {
+        const { container } = renderVolume(
+            {
+                volumeUseList: { volumeUse: [{ total_size: { _cdata: "100" }, free_size: { _cdata: "50" } }] },
+                volumeList: { volume: [{ volumeLabel: { _cdata: "DataVol1" } }] },
+            },
+            "DataVol1"
+        );
+
+        expectBlockValue(container, "qnap.volumeUsage", "50");
+    });
+
+    it("treats mismatched volumeValue presence as an invalid volume", () => {
+        const { container } = renderVolume(
+            {
+                volumeUseList: { volumeUse: [{ total_size: { _cdata: "100" }, free_size: { _cdata: "50" } }] },
+                volumeList: { volume: [{ volumeValue: { _cdata: 1 }, volumeLabel: { _cdata: "DataVol1" } }] },
+            },
+            "DataVol1"
+        );
+
+        expectBlockValue(container, "qnap.volumeUsage", "qnap.invalid");
+    });
+
+    it("reports an invalid volume when the label is not found", () => {
+        const { container } = renderVolume(
+            {
+                volumeUseList: {
+                    volumeUse: [
+                        { volumeValue: { _cdata: 1 }, total_size: { _cdata: "4790" }, free_size: { _cdata: "1480" } },
+                    ],
+                },
+                volumeList: { volume: [{ volumeValue: { _cdata: 1 }, volumeLabel: { _cdata: "FileStore" } }] },
+            },
+            "NoSuchVolume"
+        );
+
+        expectBlockValue(container, "qnap.volumeUsage", "qnap.invalid");
+    });
 });

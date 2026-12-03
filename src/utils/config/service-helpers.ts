@@ -431,7 +431,7 @@ export function cleanServiceGroups(groups: RawServiceGroupInput[]): CleanedServi
                     // frigate
                     enableRecentEvents,
 
-                    // authentik, beszel, fileflows, glances, gluetun, grafana, immich, jellyfin, komga, mealie,
+                    // arcane, authentik, beszel, fileflows, glances, gluetun, grafana, immich, jellyfin, komga, mealie,
                     // netalertx, pfsense, pihole, pulse, speedtest, vikunja, wgeasy
                     version,
 
@@ -440,6 +440,8 @@ export function cleanServiceGroups(groups: RawServiceGroupInput[]): CleanedServi
                     metric,
                     pointsLimit,
                     diskUnits,
+                    chartMin,
+                    chartMax,
 
                     // glances, customapi, iframe, prometheusmetric
                     refreshInterval,
@@ -699,6 +701,7 @@ export function cleanServiceGroups(groups: RawServiceGroupInput[]): CleanedServi
                 }
                 if (
                     [
+                        "arcane",
                         "authentik",
                         "beszel",
                         "fileflows",
@@ -730,6 +733,8 @@ export function cleanServiceGroups(groups: RawServiceGroupInput[]): CleanedServi
                     if (refreshInterval) widget.refreshInterval = refreshInterval;
                     if (pointsLimit) widget["pointsLimit"] = pointsLimit;
                     if (diskUnits) widget["diskUnits"] = diskUnits;
+                    if (chartMin !== undefined) widget["chartMin"] = chartMin;
+                    if (chartMax !== undefined) widget["chartMax"] = chartMax;
                 }
                 if (type === "mjpeg") {
                     // the stream URL may carry a password, so the browser gets /api/mjpeg instead

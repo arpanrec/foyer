@@ -21,14 +21,22 @@ export default function Component({ service: configuredService }: WidgetProps<Ar
 
     const envNotSet = widget["env"] == null || widget["env"] === "";
 
+    const { version = 1 } = widget;
+    const containersEndpoint = version === 2 ? "containers_v2" : "containers";
+    const imagesEndpoint = version === 2 ? "images_v2" : "images";
+    const updatesEndpoint = version === 2 ? "updates_v2" : "updates";
+
     const { data: containers, error: containersError } = useWidgetAPI<ArcaneContainerCounts>(
         widget,
-        envNotSet ? "" : "containers"
+        envNotSet ? "" : containersEndpoint
     );
-    const { data: images, error: imagesError } = useWidgetAPI<ArcaneImageCounts>(widget, envNotSet ? "" : "images");
+    const { data: images, error: imagesError } = useWidgetAPI<ArcaneImageCounts>(
+        widget,
+        envNotSet ? "" : imagesEndpoint
+    );
     const { data: updates, error: updatesError } = useWidgetAPI<ArcaneUpdateSummary>(
         widget,
-        envNotSet ? "" : "updates"
+        envNotSet ? "" : updatesEndpoint
     );
 
     if (envNotSet) {

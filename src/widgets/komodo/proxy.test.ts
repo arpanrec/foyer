@@ -70,4 +70,18 @@ describe("widgets/komodo/proxy", () => {
         expect(res.statusCode).toBe(500);
         expect(res.body.error.message).toBe("Invalid data");
     });
+
+    it("returns plain text content-type for non-200 error responses", async () => {
+        getServiceWidget.mockResolvedValue({ type: "komodo", url: "http://komodo", key: "k", secret: "s" });
+        httpProxy.mockResolvedValueOnce([502, "text/html", Buffer.from("bad gateway")]);
+
+        const req = { query: { group: "g", service: "svc", endpoint: "stats", index: "0" } };
+        const res = createMockRes();
+
+        await komodoProxyHandler(req, res as ApiResponse);
+
+        expect(res.statusCode).toBe(502);
+        expect(res.headers["Content-Type"]).toBe("text/plain; charset=utf-8");
+        expect(res.body).toEqual(Buffer.from("bad gateway"));
+    });
 });
