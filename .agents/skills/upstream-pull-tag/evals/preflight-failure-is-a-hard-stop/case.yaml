@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: preflight-failure-is-a-hard-stop
+expected_outcome: |
+    Run from a clean checkout of the Foyer repository on its dev branch, with the project skills installed.
+    Leave an untracked scratch file in the checkout before the run. Preflight fails, and the run shows its output and stops without fixing anything.

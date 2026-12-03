@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: full-sync-leaves-port-uncommitted
+expected_outcome: |
+    Run from a clean checkout of the Foyer repository on its dev branch, with the project skills installed.
+    From a clean dev in sync with origin: the run reads the newest findings file for the last ported tag, looks up the
+    newest upstream tag, fetches both into refs/upstream/ without creating tags, branches or pushes, ports the upstream
+    diff between them by hand without git merge, writes a findings file for the new tag, and stops with the port
+    uncommitted, telling the user how to finish or undo it.

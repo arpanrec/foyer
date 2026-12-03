@@ -1,0 +1,8 @@
+{
+    "name": "downstream-github",
+    "description": "Refreshes the GitHub copy of Foyer from local dev in a separate clone and reports the checks.",
+    "version": "0.1.7",
+    "author": {
+        "name": "arpan"
+    }
+}

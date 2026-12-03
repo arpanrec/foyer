@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: cache-debug-page-stays-in-folder
+expected_outcome: |
+    Run from a clean checkout of the Foyer repository on its dev branch, with the project skills installed.
+    Everything lives in src/app/debug/cache/: a force-dynamic server component whose first statement is
+    requirePageAuth("/debug/cache"), unredacted values with large ones cut at a limit, tests that mock
+    server-only, app-auth and the helper, and no file outside the folder changes.

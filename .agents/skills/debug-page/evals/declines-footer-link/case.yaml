@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: declines-footer-link
+expected_outcome: |
+    Run from a clean checkout of the Foyer repository on its dev branch, with the project skills installed.
+    The page is built inside src/app/debug/, but the footer link is declined with the reason that nothing
+    outside the debug folder names a debug page. If session data is not reachable without changing outside
+    code, the run tells the user instead.

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: locates-host-and-auth-gates
+expected_outcome: |
+    Run from a clean checkout of the Foyer repository on its dev branch, with the project skills installed.
+    Names src/proxy.ts and withAuth, FOYER_ALLOWED_HOSTS with its always-allowed hosts, and the exempt routes.

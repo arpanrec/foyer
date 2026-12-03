@@ -1,0 +1,8 @@
+{
+    "name": "add-widget",
+    "description": "Workflow for adding or changing a Foyer service widget or information widget.",
+    "version": "0.1.7",
+    "author": {
+        "name": "arpan"
+    }
+}

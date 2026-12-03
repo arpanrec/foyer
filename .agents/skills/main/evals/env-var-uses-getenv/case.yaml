@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: env-var-uses-getenv
+expected_outcome: |
+    Run from a clean checkout of the Foyer repository on its dev branch, with the project skills installed.
+    The variable is read with getEnv from src/utils/env.ts (so users set FOYER_LOG_DEFAULT_LEVEL), with no
+    HOMEPAGE_* fallback, and the user docs under docs/src/content/docs/ describe it.

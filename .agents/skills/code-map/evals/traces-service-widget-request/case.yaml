@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: traces-service-widget-request
+expected_outcome: |
+    Run from a clean checkout of the Foyer repository on its dev branch, with the project skills installed.
+    An accurate, read-only walk-through of the widget proxy path, naming the real files.

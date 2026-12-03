@@ -8,14 +8,16 @@ title = "Foyer Betterleaks config"
 useDefault = true
 
 [[allowlists]]
-description = "Placeholders in docs, tests, the MJPEG test stack and removed upstream files"
+description = "Placeholders in docs, tests, agent skills, translations, the MJPEG test stack and removed upstream files"
 paths = [
     '''^docs/''',
     '''^src/skeleton/''',
     '''^src/__tests__/''',
     '''.*\.test\.[jt]sx?$''',
     '''^\.agents/''',
+    '''^\.claude/skills/''',
     '''^test/mjpeg/''',
+    '''^public/locales/''',
 ]
 
 [[allowlists]]

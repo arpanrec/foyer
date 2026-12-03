@@ -1,0 +1,8 @@
+{
+    "name": "debug-page",
+    "description": "Rules for adding or changing a read-only Foyer debug page under src/app/debug/.",
+    "version": "0.1.7",
+    "author": {
+        "name": "arpan"
+    }
+}

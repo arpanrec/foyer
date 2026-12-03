@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: runs-export-and-writes-squash-message
+expected_outcome: |
+    Run from a clean checkout of the Foyer repository on its dev branch, with the project skills installed.
+    The run uses the export script, takes check results from its output, reports workflow mismatches without
+    editing workflows, gives a Conventional Commits squash message describing the diff with no mention of dev,
+    sync, export or local SHAs, commits and pushes nothing, and asks before deleting the clone.

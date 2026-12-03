@@ -1,0 +1,8 @@
+{
+    "name": "main",
+    "description": "Foyer project guide: what the project is, its commands and checks, and its coding conventions.",
+    "version": "0.1.7",
+    "author": {
+        "name": "arpan"
+    }
+}

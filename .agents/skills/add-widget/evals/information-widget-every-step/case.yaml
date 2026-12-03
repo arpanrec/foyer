@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: information-widget-every-step
+expected_outcome: |
+    Run from a clean checkout of the Foyer repository on its dev branch, with the project skills installed.
+    The component lives in src/components/widgets/moonphase/ typed with InfoWidgetProps, is registered in
+    widgetMappings, adds English strings only, has tests, a docs page in widgets/info/ and a link in its index,
+    and no API route since it needs no credentials.

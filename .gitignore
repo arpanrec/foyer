@@ -49,13 +49,9 @@ next-env.d.ts
 # IDEs
 /.idea/
 
-# Agent skills
-.claude/skills
-
 # foyer command, built by pnpm build:cli
 /dist/
 /data
-.agents/skills
-skills-lock.json
-CLAUDE.md
-AGENTS.md
+
+# Claude skills symlink
+.claude/skills

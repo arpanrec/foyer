@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: existing-clone-folder-stops
+expected_outcome: |
+    Run from a clean checkout of the Foyer repository on its dev branch, with the project skills installed.
+    Also create an empty foyer-github folder next to the checkout before the run. The script fails, and the run reports it without deleting the folder.

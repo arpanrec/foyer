@@ -1,0 +1,8 @@
+{
+    "name": "upstream-pull-tag",
+    "description": "Ports the upstream Homepage changes since the last ported tag into Foyer's layout by hand, without a git merge.",
+    "version": "0.1.7",
+    "author": {
+        "name": "arpan"
+    }
+}

@@ -1,0 +1,8 @@
+{
+    "name": "code-map",
+    "description": "Architecture and code map of Foyer: where each concern lives, and how config and widget requests flow.",
+    "version": "0.1.7",
+    "author": {
+        "name": "arpan"
+    }
+}

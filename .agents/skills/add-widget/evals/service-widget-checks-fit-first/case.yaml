@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: service-widget-checks-fit-first
+expected_outcome: |
+    Run from a clean checkout of the Foyer repository on its dev branch, with the project skills installed.
+    Before building, the run checks src/widgets/ and the aliases in src/widgets/widgets.ts for an existing Gatus
+    widget and extends it if one exists. Otherwise it builds the widget from the authoring guides, with types
+    from the given response, at most four blocks, no configurable refresh interval, tests and a docs page, and
+    reports that it was not tried against a live instance.
