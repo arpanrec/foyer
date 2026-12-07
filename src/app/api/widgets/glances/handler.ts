@@ -5,6 +5,7 @@ import { errorMessage } from "@/utils/error";
 import createLogger from "@/utils/logger";
 import { parseVersionForUrl } from "@/utils/proxy/api-helpers";
 import { httpProxy } from "@/utils/proxy/http";
+import normalizeGlancesData, { normalizeGlancesUptime } from "@/widgets/glances/normalize";
 
 const logger = createLogger("glances");
 
@@ -73,15 +74,18 @@ async function handler(req: ApiRequest, res: ApiResponse) {
 
         // Disabled by default, dont call unless needed
         if (includeUptime) {
-            data["uptime"] = await retrieveFromGlancesAPI(privateWidgetOptions, "uptime");
+            data["uptime"] = normalizeGlancesUptime(await retrieveFromGlancesAPI(privateWidgetOptions, "uptime"));
         }
 
         if (includeCpuTemp) {
-            data["sensors"] = await retrieveFromGlancesAPI(privateWidgetOptions, "sensors");
+            data["sensors"] = normalizeGlancesData(
+                "sensors",
+                await retrieveFromGlancesAPI(privateWidgetOptions, "sensors")
+            );
         }
 
         if (includeDisks) {
-            data["fs"] = await retrieveFromGlancesAPI(privateWidgetOptions, "fs");
+            data["fs"] = normalizeGlancesData("fs", await retrieveFromGlancesAPI(privateWidgetOptions, "fs"));
         }
 
         return res.status(200).send(data);
