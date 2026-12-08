@@ -56,6 +56,8 @@ USER root
 ENV NODE_ENV=production
 ENV HOSTNAME=::
 ENV PORT=3000
+# The config template, read from the mounted config folder; logs go under FOYER_DATA_DIR, /tmp/foyer unless set
+ENV FOYER_CONFIG_FILE=/app/config/foyer.config.jsonc.njk
 EXPOSE $PORT
 
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s \
