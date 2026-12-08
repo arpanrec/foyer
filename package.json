@@ -11,6 +11,8 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
+    "docs:dev": "pnpm --filter @foyer/docs dev",
+    "docs:build": "pnpm --filter @foyer/docs build",
     "telemetry": "next telemetry disable"
   },
   "dependencies": {
