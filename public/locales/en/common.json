@@ -56,6 +56,10 @@
         "showMore": "Show more",
         "showLess": "Show less"
     },
+    "darkReader": {
+        "warning": "Dark Reader is active and may break this dashboard's theme. Turn it off for this site.",
+        "dismiss": "Dismiss"
+    },
     "widget": {
         "missing_type": "Missing Widget Type: {{type}}",
         "api_error": "API Error",

@@ -1,5 +1,6 @@
 import classNames from "classnames";
 import BookmarksGroup from "components/bookmarks/group";
+import DarkReaderBanner from "components/dark-reader-banner";
 import ErrorBoundary from "components/errorboundry";
 import QuickLaunch from "components/quicklaunch";
 import ServicesGroup from "components/services/group";
@@ -551,6 +552,7 @@ export default function Wrapper({ initialSettings, fallback }) {
             backgroundBrightness && `backdrop-brightness-${initialSettings.background.brightness}`,
           )}
         >
+          <DarkReaderBanner />
           <Index initialSettings={initialSettings} fallback={fallback} />
         </div>
       </div>
