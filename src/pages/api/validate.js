@@ -1,22 +1,17 @@
 import { withAuth } from "utils/auth";
-import checkAndCopyConfig from "utils/config/config";
-import createLogger from "utils/logger";
+import { getConfigErrors } from "utils/config/store";
 
-const configs = ["docker.yaml", "settings.yaml", "services.yaml", "bookmarks.yaml", "kubernetes.yaml", "proxmox.yaml"];
-const logger = createLogger("configValidationHandler");
+// The dashboard shows only these errors when there are any. A broken widgets config leaves out just the information
+// widgets, so its error stays in the server log.
+const NON_BLOCKING_CONFIGS = new Set(["widgets"]);
 
+// Errors from the last config load: the whole file, or members that failed
 async function handler(req, res) {
-  let errors = configs.map((config) => checkAndCopyConfig(config)).filter((status) => status !== true);
-  if (errors.length > 0) {
-    logger.error("Configuration validation errors", errors);
-    errors = errors.map((error) => ({
-      name: error.name,
-      config: error.config,
-      reason: error.reason,
-      mark: { line: error.mark?.line },
-    }));
-  }
-  res.send(errors);
+  return res.send(
+    getConfigErrors()
+      .filter(({ config }) => !NON_BLOCKING_CONFIGS.has(config))
+      .map(({ name, config, reason }) => ({ name, config, reason })),
+  );
 }
 
 export default withAuth(handler);

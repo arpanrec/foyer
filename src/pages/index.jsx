@@ -120,9 +120,7 @@ function Index({ initialSettings, fallback }) {
                 {error.name} - {error.config}
               </div>
               <div className="p-2 text-theme-100 dark:text-theme-200">
-                <pre className="opacity-50 font-bold pb-2">
-                  Reason: &quot;{error.reason}&quot; at line {error.mark?.line}
-                </pre>
+                <pre className="opacity-50 font-bold pb-2">Reason: &quot;{error.reason}&quot;</pre>
                 <pre className="font-italic">Check logs for details.</pre>
               </div>
             </div>

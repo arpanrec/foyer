@@ -1,48 +1,40 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import createMockRes from "test-utils/create-mock-res";
 
-const { checkAndCopyConfig, getSettings } = vi.hoisted(() => ({
-  checkAndCopyConfig: vi.fn(),
-  getSettings: vi.fn(() => ({})),
+const { getConfigErrors } = vi.hoisted(() => ({
+  getConfigErrors: vi.fn(() => []),
 }));
 
-vi.mock("utils/config/config", () => ({
-  default: checkAndCopyConfig,
-  getSettings,
-  CONF_DIR: "/tmp",
-}));
+vi.mock("utils/config/store", () => ({ getConfigErrors }));
 
 import handler from "pages/api/validate";
 
 describe("pages/api/validate", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+  it("returns an empty list when every config member loaded", async () => {
+    const res = createMockRes();
+    await handler({}, res);
+    expect(res.body).toEqual([]);
   });
 
-  it("returns errors for any configs that don't validate", async () => {
-    checkAndCopyConfig
-      .mockReturnValueOnce(true)
-      .mockReturnValueOnce({
-        name: "YAMLException",
-        config: "settings.yaml",
-        reason: "settings bad",
-        mark: { line: 1 },
-      })
-      .mockReturnValue(true);
+  it("returns the errors recorded while loading the config members", async () => {
+    getConfigErrors.mockReturnValueOnce([{ name: "SyntaxError", config: "settings", reason: "Unexpected token" }]);
 
-    const req = {};
     const res = createMockRes();
+    await handler({}, res);
 
-    await handler(req, res);
+    expect(res.body).toEqual([{ name: "SyntaxError", config: "settings", reason: "Unexpected token" }]);
+  });
 
-    expect(res.body).toEqual([
-      {
-        name: "YAMLException",
-        config: "settings.yaml",
-        reason: "settings bad",
-        mark: { line: 1 },
-      },
+  it("leaves out widgets errors, which do not stop the dashboard from rendering", async () => {
+    getConfigErrors.mockReturnValueOnce([
+      { name: "Error", config: "widgets", reason: "boom" },
+      { name: "Error", config: "docker", reason: "bad" },
     ]);
+
+    const res = createMockRes();
+    await handler({}, res);
+
+    expect(res.body).toEqual([{ name: "Error", config: "docker", reason: "bad" }]);
   });
 });

@@ -335,12 +335,12 @@ describe("pages/index Index routing + SWR branches", () => {
   });
 
   it("renders config errors when /api/validate returns a list of errors", async () => {
-    state.validateData = [{ config: "services.yaml", name: "Service 1", reason: "broken", mark: { line: 4 } }];
+    state.validateData = [{ config: "services", name: "Error", reason: "broken" }];
 
     await renderIndex({ initialSettings: { title: "Foyer", layout: {} }, settings: { layout: {} } });
 
-    expect(screen.getByText(/services.yaml/)).toBeInTheDocument();
-    expect(screen.getByText(/line 4/)).toBeInTheDocument();
+    expect(screen.getByText(/Error - services/)).toBeInTheDocument();
+    expect(screen.getByText(/broken/)).toBeInTheDocument();
   });
 
   it("marks the UI stale when the hash changes and triggers a revalidate reload", async () => {
