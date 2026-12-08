@@ -8,6 +8,8 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{js,jsx}\" \"*.{js,mjs}\"",
+    "format:check": "prettier --check \"src/**/*.{js,jsx}\" \"*.{js,mjs}\"",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
