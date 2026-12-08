@@ -3,14 +3,14 @@ import { getToken } from "next-auth/jwt";
 import { isAuthEnabled } from "utils/env";
 
 export function isAllowedHost(host) {
-  if (process.env.HOMEPAGE_ALLOWED_HOSTS === "*") return true;
+  if (process.env.FOYER_ALLOWED_HOSTS === "*") return true;
   const port = process.env.PORT || 3000;
   const allowedHosts = [`localhost:${port}`, `127.0.0.1:${port}`, `[::1]:${port}`].concat(
-    process.env.HOMEPAGE_ALLOWED_HOSTS ? process.env.HOMEPAGE_ALLOWED_HOSTS.split(",") : [],
+    process.env.FOYER_ALLOWED_HOSTS ? process.env.FOYER_ALLOWED_HOSTS.split(",") : [],
   );
   if (host && allowedHosts.includes(host)) return true;
   console.error(
-    `Host validation failed for: ${host}. Hint: Set the HOMEPAGE_ALLOWED_HOSTS environment variable to allow requests from this host / port.`,
+    `Host validation failed for: ${host}. Hint: Set the FOYER_ALLOWED_HOSTS environment variable to allow requests from this host / port.`,
   );
   return false;
 }
@@ -27,7 +27,7 @@ export function withAllowedHost(handler) {
 // Match NextAuth, which picks the cookie name from the parsed URL protocol
 export function secureCookie() {
   try {
-    return new URL(process.env.NEXTAUTH_URL || process.env.HOMEPAGE_EXTERNAL_URL).protocol === "https:";
+    return new URL(process.env.NEXTAUTH_URL || process.env.FOYER_EXTERNAL_URL).protocol === "https:";
   } catch {
     return false;
   }
@@ -40,7 +40,7 @@ async function authorized(req, res) {
   return Boolean(
     await getToken({
       req,
-      secret: process.env.NEXTAUTH_SECRET || process.env.HOMEPAGE_AUTH_SECRET,
+      secret: process.env.NEXTAUTH_SECRET || process.env.FOYER_AUTH_SECRET,
       secureCookie: secureCookie(),
     }),
   );

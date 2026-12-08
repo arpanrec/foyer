@@ -37,7 +37,7 @@ describe("proxy", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     process.env = { ...originalEnv };
-    delete process.env.HOMEPAGE_ALLOWED_HOSTS;
+    delete process.env.FOYER_ALLOWED_HOSTS;
     console.error = originalConsoleError;
   });
 
@@ -68,8 +68,8 @@ describe("proxy", () => {
     expect(res.init.status).toBe(400);
   });
 
-  it("allows requests when HOMEPAGE_ALLOWED_HOSTS is '*'", async () => {
-    process.env.HOMEPAGE_ALLOWED_HOSTS = "*";
+  it("allows requests when FOYER_ALLOWED_HOSTS is '*'", async () => {
+    process.env.FOYER_ALLOWED_HOSTS = "*";
 
     const proxy = await loadProxy();
     const res = await proxy(createReq("anything.example"));
@@ -78,9 +78,9 @@ describe("proxy", () => {
     expect(res.type).toBe("next");
   });
 
-  it("allows requests when host is included in HOMEPAGE_ALLOWED_HOSTS", async () => {
+  it("allows requests when host is included in FOYER_ALLOWED_HOSTS", async () => {
     process.env.PORT = "3000";
-    process.env.HOMEPAGE_ALLOWED_HOSTS = "example.com:3000,other:3000";
+    process.env.FOYER_ALLOWED_HOSTS = "example.com:3000,other:3000";
 
     const proxy = await loadProxy();
     const res = await proxy(createReq("example.com:3000", "http://example.com:3000/"));
@@ -90,8 +90,8 @@ describe("proxy", () => {
   });
 
   it("allows healthcheck requests without auth when host is allowed", async () => {
-    process.env.HOMEPAGE_AUTH_ENABLED = "true";
-    process.env.HOMEPAGE_AUTH_SECRET = "secret";
+    process.env.FOYER_AUTH_ENABLED = "true";
+    process.env.FOYER_AUTH_SECRET = "secret";
 
     const proxy = await loadProxy();
     const res = await proxy(createReq("localhost:3000", "http://localhost:3000/api/healthcheck"));
@@ -102,8 +102,8 @@ describe("proxy", () => {
   });
 
   it("allows custom CSS without auth so it can style the signin page", async () => {
-    process.env.HOMEPAGE_AUTH_ENABLED = "true";
-    process.env.HOMEPAGE_AUTH_SECRET = "secret";
+    process.env.FOYER_AUTH_ENABLED = "true";
+    process.env.FOYER_AUTH_SECRET = "secret";
 
     const proxy = await loadProxy();
     const res = await proxy(createReq("localhost:3000", "http://localhost:3000/api/config/custom.css"));
@@ -114,8 +114,8 @@ describe("proxy", () => {
   });
 
   it("continues to require auth for custom JavaScript", async () => {
-    process.env.HOMEPAGE_AUTH_ENABLED = "true";
-    process.env.HOMEPAGE_AUTH_SECRET = "secret";
+    process.env.FOYER_AUTH_ENABLED = "true";
+    process.env.FOYER_AUTH_SECRET = "secret";
 
     getToken.mockResolvedValueOnce(null);
 
@@ -126,8 +126,8 @@ describe("proxy", () => {
     expect(res.type).toBe("redirect");
   });
 
-  it.each(["false", "0", "no", "off", ""])("treats HOMEPAGE_AUTH_ENABLED=%j as disabled", async (value) => {
-    process.env.HOMEPAGE_AUTH_ENABLED = value;
+  it.each(["false", "0", "no", "off", ""])("treats FOYER_AUTH_ENABLED=%j as disabled", async (value) => {
+    process.env.FOYER_AUTH_ENABLED = value;
 
     const proxy = await loadProxy();
     const res = await proxy(createReq("localhost:3000", "http://localhost:3000/some"));
@@ -141,12 +141,12 @@ describe("proxy", () => {
     ["NEXTAUTH_URL", "HTTPS://homepage.example", true],
     ["NEXTAUTH_URL", "  https://homepage.example  ", true],
     ["NEXTAUTH_URL", "HTTP://homepage.example", false],
-    ["HOMEPAGE_EXTERNAL_URL", "HTTPS://homepage.example", true],
-    ["HOMEPAGE_EXTERNAL_URL", "  https://homepage.example  ", true],
-    ["HOMEPAGE_EXTERNAL_URL", "homepage.example", false],
+    ["FOYER_EXTERNAL_URL", "HTTPS://homepage.example", true],
+    ["FOYER_EXTERNAL_URL", "  https://homepage.example  ", true],
+    ["FOYER_EXTERNAL_URL", "homepage.example", false],
   ])("reads the session cookie NextAuth sets when %s is %j", async (variable, url, secure) => {
-    process.env.HOMEPAGE_AUTH_ENABLED = "true";
-    process.env.HOMEPAGE_AUTH_SECRET = "secret";
+    process.env.FOYER_AUTH_ENABLED = "true";
+    process.env.FOYER_AUTH_SECRET = "secret";
     delete process.env.NEXTAUTH_URL;
     process.env[variable] = url;
 
@@ -160,8 +160,8 @@ describe("proxy", () => {
   });
 
   it("redirects to signin when auth is enabled and no token is present", async () => {
-    process.env.HOMEPAGE_AUTH_ENABLED = "true";
-    process.env.HOMEPAGE_AUTH_SECRET = "secret";
+    process.env.FOYER_AUTH_ENABLED = "true";
+    process.env.FOYER_AUTH_SECRET = "secret";
 
     getToken.mockResolvedValueOnce(null);
 
@@ -179,8 +179,8 @@ describe("proxy", () => {
   });
 
   it("preserves the requested path and query as the callback url", async () => {
-    process.env.HOMEPAGE_AUTH_ENABLED = "true";
-    process.env.HOMEPAGE_AUTH_SECRET = "secret";
+    process.env.FOYER_AUTH_ENABLED = "true";
+    process.env.FOYER_AUTH_SECRET = "secret";
 
     getToken.mockResolvedValueOnce(null);
 
@@ -191,8 +191,8 @@ describe("proxy", () => {
   });
 
   it("allows requests when auth is enabled and a token is present", async () => {
-    process.env.HOMEPAGE_AUTH_ENABLED = "true";
-    process.env.HOMEPAGE_AUTH_SECRET = "secret";
+    process.env.FOYER_AUTH_ENABLED = "true";
+    process.env.FOYER_AUTH_SECRET = "secret";
 
     getToken.mockResolvedValueOnce({ sub: "user" });
 
@@ -204,8 +204,8 @@ describe("proxy", () => {
   });
 
   it("marks responses private so shared caches cannot store them when auth is enabled", async () => {
-    process.env.HOMEPAGE_AUTH_ENABLED = "true";
-    process.env.HOMEPAGE_AUTH_SECRET = "secret";
+    process.env.FOYER_AUTH_ENABLED = "true";
+    process.env.FOYER_AUTH_SECRET = "secret";
 
     getToken.mockResolvedValueOnce({ sub: "user" });
 
@@ -216,8 +216,8 @@ describe("proxy", () => {
   });
 
   it("marks the signin redirect private as well", async () => {
-    process.env.HOMEPAGE_AUTH_ENABLED = "true";
-    process.env.HOMEPAGE_AUTH_SECRET = "secret";
+    process.env.FOYER_AUTH_ENABLED = "true";
+    process.env.FOYER_AUTH_SECRET = "secret";
 
     getToken.mockResolvedValueOnce(null);
 
@@ -236,8 +236,8 @@ describe("proxy", () => {
   });
 
   it("delegates MCP authorization to the API handler", async () => {
-    process.env.HOMEPAGE_AUTH_ENABLED = "true";
-    process.env.HOMEPAGE_AUTH_SECRET = "secret";
+    process.env.FOYER_AUTH_ENABLED = "true";
+    process.env.FOYER_AUTH_SECRET = "secret";
 
     const proxy = await loadProxy();
     const res = await proxy(createReq("localhost:3000", "http://localhost:3000/api/mcp"));

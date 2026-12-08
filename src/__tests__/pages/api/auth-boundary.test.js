@@ -9,7 +9,7 @@ const allRoutes = Object.entries(import.meta.glob("/src/pages/api/**/*.js"));
 const routes = allRoutes.filter(([file]) => !/\/(auth|mcp)\//.test(file) && !file.endsWith("/healthcheck.js"));
 
 describe("API authentication without middleware", () => {
-  beforeEach(() => vi.stubEnv("HOMEPAGE_AUTH_ENABLED", "true"));
+  beforeEach(() => vi.stubEnv("FOYER_AUTH_ENABLED", "true"));
   afterEach(() => vi.unstubAllEnvs());
 
   it.each(routes)("rejects anonymous access to %s at its exported handler", async (_file, load) => {
@@ -35,7 +35,7 @@ describe("API authentication without middleware", () => {
 
 describe("API host validation without middleware", () => {
   beforeEach(() => {
-    vi.stubEnv("HOMEPAGE_ALLOWED_HOSTS", "");
+    vi.stubEnv("FOYER_ALLOWED_HOSTS", "");
     vi.stubEnv("PORT", "3000");
   });
   afterEach(() => vi.unstubAllEnvs());

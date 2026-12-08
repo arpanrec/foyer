@@ -8,7 +8,7 @@ afterEach(() => {
   if (typeof document !== "undefined") cleanup();
 });
 
-process.env.HOMEPAGE_ALLOWED_HOSTS = "*";
+process.env.FOYER_ALLOWED_HOSTS = "*";
 
 // Avoid NextAuth client-side fetches during unit tests.
 vi.mock("next-auth/react", () => ({

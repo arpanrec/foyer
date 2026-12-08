@@ -205,7 +205,7 @@ describe("pages/auth/signin", () => {
   it("getServerSideProps enables auto-login from the environment", async () => {
     authOptionsMock.mockReturnValueOnce({ providers: [] });
     getSettingsMock.mockReturnValueOnce({ theme: "dark" });
-    vi.stubEnv("HOMEPAGE_OIDC_AUTO_LOGIN", "true");
+    vi.stubEnv("FOYER_OIDC_AUTO_LOGIN", "true");
 
     const res = await getServerSideProps({});
 
@@ -216,7 +216,7 @@ describe("pages/auth/signin", () => {
   it("getServerSideProps falls back to no providers when auth options fail to load", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     authOptionsMock.mockImplementationOnce(() => {
-      throw new Error("Homepage auth is enabled but HOMEPAGE_EXTERNAL_URL (or NEXTAUTH_URL) is missing.");
+      throw new Error("Homepage auth is enabled but FOYER_EXTERNAL_URL (or NEXTAUTH_URL) is missing.");
     });
     getSettingsMock.mockReturnValueOnce({ theme: "dark" });
 

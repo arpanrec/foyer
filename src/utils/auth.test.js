@@ -8,9 +8,9 @@ describe("handler authentication", () => {
   const secret = "test-session-secret-at-least-32-characters";
 
   beforeEach(() => {
-    vi.stubEnv("HOMEPAGE_AUTH_ENABLED", "true");
-    vi.stubEnv("HOMEPAGE_AUTH_SECRET", secret);
-    vi.stubEnv("HOMEPAGE_EXTERNAL_URL", "http://localhost:3000");
+    vi.stubEnv("FOYER_AUTH_ENABLED", "true");
+    vi.stubEnv("FOYER_AUTH_SECRET", secret);
+    vi.stubEnv("FOYER_EXTERNAL_URL", "http://localhost:3000");
     vi.stubEnv("NEXTAUTH_SECRET", "");
     vi.stubEnv("NEXTAUTH_URL", "");
   });
@@ -28,7 +28,7 @@ describe("handler authentication", () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  describe.each(["HOMEPAGE_EXTERNAL_URL", "NEXTAUTH_URL"])("session cookies with %s", (variable) => {
+  describe.each(["FOYER_EXTERNAL_URL", "NEXTAUTH_URL"])("session cookies with %s", (variable) => {
     it.each([
       ["http://homepage.example", false],
       ["https://homepage.example", true],
@@ -63,7 +63,7 @@ describe("handler authentication", () => {
             secret: kind === "wrong secret" ? "different-secret" : secret,
             maxAge: kind === "expired" ? -60 : 3600,
           });
-    if (kind === "missing secret") vi.stubEnv("HOMEPAGE_AUTH_SECRET", "");
+    if (kind === "missing secret") vi.stubEnv("FOYER_AUTH_SECRET", "");
     const handler = vi.fn();
     const res = createMockRes();
     await withAuth(handler)(request({ "next-auth.session-token": token }), res);
@@ -74,7 +74,7 @@ describe("handler authentication", () => {
   it("allows auth-disabled installations and explicit public resources", async () => {
     const handler = vi.fn();
     await withAuth(handler, { public: () => true })(request(), createMockRes());
-    vi.stubEnv("HOMEPAGE_AUTH_ENABLED", "false");
+    vi.stubEnv("FOYER_AUTH_ENABLED", "false");
     await withAuth(handler)(request(), createMockRes());
     expect(handler).toHaveBeenCalledTimes(2);
   });
@@ -91,7 +91,7 @@ describe("handler authentication", () => {
 
 describe("handler host validation", () => {
   beforeEach(() => {
-    vi.stubEnv("HOMEPAGE_ALLOWED_HOSTS", "");
+    vi.stubEnv("FOYER_ALLOWED_HOSTS", "");
     vi.stubEnv("PORT", "3000");
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
@@ -111,10 +111,10 @@ describe("handler host validation", () => {
   });
 
   it("accepts configured hosts and the wildcard", () => {
-    vi.stubEnv("HOMEPAGE_ALLOWED_HOSTS", "homepage.example,other:3000");
+    vi.stubEnv("FOYER_ALLOWED_HOSTS", "homepage.example,other:3000");
     expect(isAllowedHost("homepage.example")).toBe(true);
     expect(isAllowedHost("evil.example")).toBe(false);
-    vi.stubEnv("HOMEPAGE_ALLOWED_HOSTS", "*");
+    vi.stubEnv("FOYER_ALLOWED_HOSTS", "*");
     expect(isAllowedHost("evil.example")).toBe(true);
   });
 
@@ -144,7 +144,7 @@ describe("handler host validation", () => {
 describe("secureCookie", () => {
   beforeEach(() => {
     vi.stubEnv("NEXTAUTH_URL", "");
-    vi.stubEnv("HOMEPAGE_EXTERNAL_URL", "");
+    vi.stubEnv("FOYER_EXTERNAL_URL", "");
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -157,20 +157,20 @@ describe("secureCookie", () => {
     ["not a url", false],
     ["", false],
   ])("treats %j as secure: %s", (url, secure) => {
-    vi.stubEnv("HOMEPAGE_EXTERNAL_URL", url);
+    vi.stubEnv("FOYER_EXTERNAL_URL", url);
     expect(secureCookie()).toBe(secure);
   });
 
   it("prefers NEXTAUTH_URL, as NextAuth does", () => {
     vi.stubEnv("NEXTAUTH_URL", "https://homepage.example");
-    vi.stubEnv("HOMEPAGE_EXTERNAL_URL", "http://homepage.example");
+    vi.stubEnv("FOYER_EXTERNAL_URL", "http://homepage.example");
     expect(secureCookie()).toBe(true);
   });
 
   it("rejects instead of erroring when the URL is invalid", async () => {
-    vi.stubEnv("HOMEPAGE_AUTH_ENABLED", "true");
-    vi.stubEnv("HOMEPAGE_AUTH_SECRET", "test-session-secret-at-least-32-characters");
-    vi.stubEnv("HOMEPAGE_EXTERNAL_URL", "homepage.example");
+    vi.stubEnv("FOYER_AUTH_ENABLED", "true");
+    vi.stubEnv("FOYER_AUTH_SECRET", "test-session-secret-at-least-32-characters");
+    vi.stubEnv("FOYER_EXTERNAL_URL", "homepage.example");
     const handler = vi.fn();
     const res = createMockRes();
     await withAuth(handler)({ headers: {}, cookies: {} }, res);

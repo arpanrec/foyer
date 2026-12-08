@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 async function loadMcpWithConfigDir(configDir) {
   vi.resetModules();
-  process.env.HOMEPAGE_CONFIG_DIR = configDir;
+  process.env.FOYER_CONFIG_DIR = configDir;
   return import("./homepage-mcp");
 }
 
@@ -23,7 +23,7 @@ describe("utils/mcp/homepage-mcp", () => {
   });
 
   it("is disabled by default", async () => {
-    delete process.env.HOMEPAGE_MCP_ENABLED;
+    delete process.env.FOYER_MCP_ENABLED;
 
     const mod = await loadMcpWithConfigDir(mkdtempSync(path.join(tmpdir(), "homepage-mcp-test-")));
 
@@ -93,7 +93,7 @@ describe("utils/mcp/homepage-mcp", () => {
   });
 
   it("writes valid YAML when write mode is enabled", async () => {
-    process.env.HOMEPAGE_MCP_ALLOW_WRITE = "true";
+    process.env.FOYER_MCP_ALLOW_WRITE = "true";
     const configDir = mkdtempSync(path.join(tmpdir(), "homepage-mcp-test-"));
     const mod = await loadMcpWithConfigDir(configDir);
 
@@ -115,7 +115,7 @@ describe("utils/mcp/homepage-mcp", () => {
   });
 
   it("reads config resources", async () => {
-    process.env.HOMEPAGE_MCP_ALLOW_WRITE = "true";
+    process.env.FOYER_MCP_ALLOW_WRITE = "true";
     const configDir = mkdtempSync(path.join(tmpdir(), "homepage-mcp-test-"));
     const mod = await loadMcpWithConfigDir(configDir);
 
@@ -143,7 +143,7 @@ describe("utils/mcp/homepage-mcp", () => {
   });
 
   it("adds a service to a new group when write mode is enabled", async () => {
-    process.env.HOMEPAGE_MCP_ALLOW_WRITE = "true";
+    process.env.FOYER_MCP_ALLOW_WRITE = "true";
     const configDir = mkdtempSync(path.join(tmpdir(), "homepage-mcp-test-"));
     const mod = await loadMcpWithConfigDir(configDir);
 
@@ -185,17 +185,17 @@ describe("utils/mcp/homepage-mcp", () => {
   });
 
   it("preserves env placeholders when adding a service", async () => {
-    process.env.HOMEPAGE_MCP_ALLOW_WRITE = "true";
+    process.env.FOYER_MCP_ALLOW_WRITE = "true";
     const configDir = mkdtempSync(path.join(tmpdir(), "homepage-mcp-test-"));
     writeFileSync(
       path.join(configDir, "services.yaml"),
       "- Media:\n" +
         "    - Jellyfin:\n" +
-        "        href: http://{{HOMEPAGE_VAR_HOST}}:8096\n" +
+        "        href: http://{{FOYER_VAR_HOST}}:8096\n" +
         "        widget:\n" +
         "          type: jellyfin\n" +
-        "          key: {{HOMEPAGE_VAR_JELLYFIN_KEY}}\n" +
-        '          password: "{{HOMEPAGE_FILE_PASSWORD}}"\n',
+        "          key: {{FOYER_VAR_JELLYFIN_KEY}}\n" +
+        '          password: "{{FOYER_FILE_PASSWORD}}"\n',
     );
     const mod = await loadMcpWithConfigDir(configDir);
 
@@ -210,18 +210,18 @@ describe("utils/mcp/homepage-mcp", () => {
     expect(readFileSync(path.join(configDir, "services.yaml"), "utf8")).toBe(
       "- Media:\n" +
         "    - Jellyfin:\n" +
-        "        href: http://{{HOMEPAGE_VAR_HOST}}:8096\n" +
+        "        href: http://{{FOYER_VAR_HOST}}:8096\n" +
         "        widget:\n" +
         "          type: jellyfin\n" +
-        "          key: {{HOMEPAGE_VAR_JELLYFIN_KEY}}\n" +
-        '          password: "{{HOMEPAGE_FILE_PASSWORD}}"\n' +
+        "          key: {{FOYER_VAR_JELLYFIN_KEY}}\n" +
+        '          password: "{{FOYER_FILE_PASSWORD}}"\n' +
         "- Tools:\n" +
         "    - Grafana: {}\n",
     );
   });
 
   it("does not add a duplicate service in the same group", async () => {
-    process.env.HOMEPAGE_MCP_ALLOW_WRITE = "true";
+    process.env.FOYER_MCP_ALLOW_WRITE = "true";
     const configDir = mkdtempSync(path.join(tmpdir(), "homepage-mcp-test-"));
     const mod = await loadMcpWithConfigDir(configDir);
     const request = {
@@ -245,7 +245,7 @@ describe("utils/mcp/homepage-mcp", () => {
   });
 
   it("adds an info widget when write mode is enabled", async () => {
-    process.env.HOMEPAGE_MCP_ALLOW_WRITE = "true";
+    process.env.FOYER_MCP_ALLOW_WRITE = "true";
     const configDir = mkdtempSync(path.join(tmpdir(), "homepage-mcp-test-"));
     const mod = await loadMcpWithConfigDir(configDir);
 
@@ -310,7 +310,7 @@ describe("utils/mcp/homepage-mcp", () => {
   });
 
   it("lists config file metadata and resources", async () => {
-    process.env.HOMEPAGE_MCP_ALLOW_WRITE = "true";
+    process.env.FOYER_MCP_ALLOW_WRITE = "true";
     const configDir = mkdtempSync(path.join(tmpdir(), "homepage-mcp-test-"));
     writeFileSync(path.join(configDir, "settings.yaml"), "title: Test\n");
     const mod = await loadMcpWithConfigDir(configDir);
@@ -436,7 +436,7 @@ describe("utils/mcp/homepage-mcp", () => {
   });
 
   it("rejects invalid write_config_file arguments and YAML", async () => {
-    process.env.HOMEPAGE_MCP_ALLOW_WRITE = "true";
+    process.env.FOYER_MCP_ALLOW_WRITE = "true";
     const mod = await loadMcpWithConfigDir(mkdtempSync(path.join(tmpdir(), "homepage-mcp-test-")));
 
     const nonStringResponse = mod.handleMcpRequest({
@@ -464,7 +464,7 @@ describe("utils/mcp/homepage-mcp", () => {
   });
 
   it("adds a service to an existing group", async () => {
-    process.env.HOMEPAGE_MCP_ALLOW_WRITE = "true";
+    process.env.FOYER_MCP_ALLOW_WRITE = "true";
     const configDir = mkdtempSync(path.join(tmpdir(), "homepage-mcp-test-"));
     writeFileSync(
       path.join(configDir, "services.yaml"),
@@ -492,7 +492,7 @@ describe("utils/mcp/homepage-mcp", () => {
   });
 
   it("rejects invalid add_service arguments and existing file shapes", async () => {
-    process.env.HOMEPAGE_MCP_ALLOW_WRITE = "true";
+    process.env.FOYER_MCP_ALLOW_WRITE = "true";
     const invalidArgsMod = await loadMcpWithConfigDir(mkdtempSync(path.join(tmpdir(), "homepage-mcp-test-")));
 
     expect(
@@ -557,7 +557,7 @@ describe("utils/mcp/homepage-mcp", () => {
   });
 
   it("rejects invalid add_info_widget arguments and existing file shapes", async () => {
-    process.env.HOMEPAGE_MCP_ALLOW_WRITE = "true";
+    process.env.FOYER_MCP_ALLOW_WRITE = "true";
     const invalidArgsMod = await loadMcpWithConfigDir(mkdtempSync(path.join(tmpdir(), "homepage-mcp-test-")));
 
     expect(
@@ -602,7 +602,7 @@ describe("utils/mcp/homepage-mcp", () => {
   });
 
   it("adds an info widget with default options", async () => {
-    process.env.HOMEPAGE_MCP_ALLOW_WRITE = "true";
+    process.env.FOYER_MCP_ALLOW_WRITE = "true";
     const configDir = mkdtempSync(path.join(tmpdir(), "homepage-mcp-test-"));
     const mod = await loadMcpWithConfigDir(configDir);
 
@@ -659,14 +659,14 @@ describe("utils/mcp/homepage-mcp", () => {
     expect(mod.mcpTokenAuthorized({ headers: {} })).toBe(false);
 
     const token = "mcp-tok-0123456789abcdefghijklmnopqrstuv"; // 40 chars
-    process.env.HOMEPAGE_MCP_TOKEN = token;
+    process.env.FOYER_MCP_TOKEN = token;
     expect(mod.mcpTokenAuthorized({ headers: { authorization: `Bearer ${token}` } })).toBe(true);
     expect(mod.mcpTokenAuthorized({ headers: { "x-homepage-mcp-token": token } })).toBe(true);
     expect(mod.mcpTokenAuthorized({ headers: { authorization: "Bearer wrong" } })).toBe(false);
 
     // multibyte token at the minimum length still authorizes and doesn't throw on byte-length mismatch
     const multibyteToken = "é".repeat(32);
-    process.env.HOMEPAGE_MCP_TOKEN = multibyteToken;
+    process.env.FOYER_MCP_TOKEN = multibyteToken;
     expect(mod.mcpTokenAuthorized({ headers: { authorization: "Bearer a" } })).toBe(false);
     expect(mod.mcpTokenAuthorized({ headers: { authorization: `Bearer ${multibyteToken}` } })).toBe(true);
   });
@@ -674,7 +674,7 @@ describe("utils/mcp/homepage-mcp", () => {
   it("never authorizes a token below the minimum length, even when presented verbatim", async () => {
     const mod = await loadMcpWithConfigDir(mkdtempSync(path.join(tmpdir(), "homepage-mcp-test-")));
 
-    process.env.HOMEPAGE_MCP_TOKEN = "change-me";
+    process.env.FOYER_MCP_TOKEN = "change-me";
     expect(mod.mcpTokenAuthorized({ headers: { authorization: "Bearer change-me" } })).toBe(false);
     expect(mod.mcpTokenAuthorized({ headers: { "x-homepage-mcp-token": "change-me" } })).toBe(false);
   });
@@ -682,20 +682,20 @@ describe("utils/mcp/homepage-mcp", () => {
   it("reports a config error only when MCP is enabled with a too-short token", async () => {
     const mod = await loadMcpWithConfigDir(mkdtempSync(path.join(tmpdir(), "homepage-mcp-test-")));
 
-    process.env.HOMEPAGE_MCP_ENABLED = "true";
-    process.env.HOMEPAGE_MCP_TOKEN = "change-me";
+    process.env.FOYER_MCP_ENABLED = "true";
+    process.env.FOYER_MCP_TOKEN = "change-me";
     expect(mod.mcpTokenConfigError()).toMatch(/at least 32 characters/i);
 
-    process.env.HOMEPAGE_MCP_TOKEN = "mcp-tok-0123456789abcdefghijklmnopqrstuv";
+    process.env.FOYER_MCP_TOKEN = "mcp-tok-0123456789abcdefghijklmnopqrstuv";
     expect(mod.mcpTokenConfigError()).toBeNull();
 
     // no token configured is valid (session-only mode), so it is not an error
-    delete process.env.HOMEPAGE_MCP_TOKEN;
+    delete process.env.FOYER_MCP_TOKEN;
     expect(mod.mcpTokenConfigError()).toBeNull();
 
     // a weak token is ignored entirely when MCP is disabled
-    process.env.HOMEPAGE_MCP_ENABLED = "false";
-    process.env.HOMEPAGE_MCP_TOKEN = "change-me";
+    process.env.FOYER_MCP_ENABLED = "false";
+    process.env.FOYER_MCP_TOKEN = "change-me";
     expect(mod.mcpTokenConfigError()).toBeNull();
   });
 });

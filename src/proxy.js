@@ -5,7 +5,7 @@ import { isAllowedHost, secureCookie } from "utils/auth";
 import { isAuthEnabled } from "utils/env";
 
 const authEnabled = isAuthEnabled();
-const authSecret = process.env.NEXTAUTH_SECRET || process.env.HOMEPAGE_AUTH_SECRET;
+const authSecret = process.env.NEXTAUTH_SECRET || process.env.FOYER_AUTH_SECRET;
 
 // Prerendered pages carry `s-maxage`, and the dashboard HTML embeds the service and
 // bookmark inventory. Without this, a CDN or caching reverse proxy in front of Homepage

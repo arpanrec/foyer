@@ -54,15 +54,15 @@ const FILE_DESCRIPTIONS = {
 };
 
 function enabled() {
-  return process.env.HOMEPAGE_MCP_ENABLED === "true";
+  return process.env.FOYER_MCP_ENABLED === "true";
 }
 
 function writeEnabled() {
-  return process.env.HOMEPAGE_MCP_ALLOW_WRITE === "true";
+  return process.env.FOYER_MCP_ALLOW_WRITE === "true";
 }
 
 function requiredToken() {
-  return process.env.HOMEPAGE_MCP_TOKEN;
+  return process.env.FOYER_MCP_TOKEN;
 }
 
 function tokenMatches(provided, expectedDigest) {
@@ -119,16 +119,16 @@ function readConfig(file) {
 }
 
 const PLACEHOLDER_PATTERN = /(["']?)\{\{([^{}]*)\}\}\1/g;
-const HOMEPAGE_KEY_PATTERN = /HOMEPAGE_(?:VAR|FILE)_/;
-const PLACEHOLDER_TOKEN_PATTERN = /__HOMEPAGE_MCP_PLACEHOLDER_(\d+)__/g;
+const FOYER_KEY_PATTERN = /FOYER_(?:VAR|FILE)_/;
+const PLACEHOLDER_TOKEN_PATTERN = /__FOYER_MCP_PLACEHOLDER_(\d+)__/g;
 
-// mask {{HOMEPAGE_*}} placeholders so they survive a parse/dump round-trip
+// mask {{FOYER_*}} placeholders so they survive a parse/dump round-trip
 function parseYamlConfig(file) {
   const placeholders = [];
   const masked = readConfig(file).replace(PLACEHOLDER_PATTERN, (match, quote, key) => {
-    if (!HOMEPAGE_KEY_PATTERN.test(key)) return match;
+    if (!FOYER_KEY_PATTERN.test(key)) return match;
     placeholders.push(match);
-    return `__HOMEPAGE_MCP_PLACEHOLDER_${placeholders.length - 1}__`;
+    return `__FOYER_MCP_PLACEHOLDER_${placeholders.length - 1}__`;
   });
   return { data: loadYaml(masked) ?? [], placeholders };
 }
@@ -170,7 +170,7 @@ function ensureWriteEnabled() {
   if (!writeEnabled()) {
     return {
       isError: true,
-      ...textContent("Writing is disabled. Set HOMEPAGE_MCP_ALLOW_WRITE=true to enable MCP config edits."),
+      ...textContent("Writing is disabled. Set FOYER_MCP_ALLOW_WRITE=true to enable MCP config edits."),
     };
   }
   return null;
@@ -311,7 +311,7 @@ function toolDefinitions() {
     {
       name: "read_config_file",
       description:
-        "Read one supported Homepage config file from HOMEPAGE_CONFIG_DIR. Missing files return empty content.",
+        "Read one supported Homepage config file from FOYER_CONFIG_DIR. Missing files return empty content.",
       inputSchema: {
         type: "object",
         properties: {
@@ -336,7 +336,7 @@ function toolDefinitions() {
     {
       name: "write_config_file",
       description:
-        "Replace a supported Homepage config file. Disabled unless HOMEPAGE_MCP_ALLOW_WRITE=true. YAML files are validated before writing.",
+        "Replace a supported Homepage config file. Disabled unless FOYER_MCP_ALLOW_WRITE=true. YAML files are validated before writing.",
       inputSchema: {
         type: "object",
         properties: {
@@ -349,7 +349,7 @@ function toolDefinitions() {
     {
       name: "add_service",
       description:
-        "Append a service to a group in services.yaml, creating the group if needed. Disabled unless HOMEPAGE_MCP_ALLOW_WRITE=true.",
+        "Append a service to a group in services.yaml, creating the group if needed. Disabled unless FOYER_MCP_ALLOW_WRITE=true.",
       inputSchema: {
         type: "object",
         properties: {
@@ -367,7 +367,7 @@ function toolDefinitions() {
     },
     {
       name: "add_info_widget",
-      description: "Append an information widget to widgets.yaml. Disabled unless HOMEPAGE_MCP_ALLOW_WRITE=true.",
+      description: "Append an information widget to widgets.yaml. Disabled unless FOYER_MCP_ALLOW_WRITE=true.",
       inputSchema: {
         type: "object",
         properties: {
@@ -461,7 +461,7 @@ export function mcpTokenConfigError() {
   if (!enabled()) return null;
   const token = requiredToken();
   if (token && token.length < MIN_TOKEN_LENGTH) {
-    return `HOMEPAGE_MCP_TOKEN must be at least ${MIN_TOKEN_LENGTH} characters. Generate one with: openssl rand -base64 32`;
+    return `FOYER_MCP_TOKEN must be at least ${MIN_TOKEN_LENGTH} characters. Generate one with: openssl rand -base64 32`;
   }
   return null;
 }
@@ -496,7 +496,7 @@ export function handleMcpRequest(message) {
           },
           serverInfo: SERVER_INFO,
           instructions:
-            "Homepage MCP helps inspect and validate Homepage YAML configuration. File writes are disabled unless HOMEPAGE_MCP_ALLOW_WRITE=true.",
+            "Homepage MCP helps inspect and validate Homepage YAML configuration. File writes are disabled unless FOYER_MCP_ALLOW_WRITE=true.",
         });
       case "tools/list":
         return jsonRpcResult(message.id, { tools: toolDefinitions() });

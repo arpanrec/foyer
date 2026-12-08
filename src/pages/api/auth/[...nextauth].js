@@ -10,10 +10,10 @@ import createLogger from "utils/logger";
 const MIN_AUTH_SECRET_LENGTH = 32;
 
 const authEnabled = isAuthEnabled();
-const issuer = process.env.HOMEPAGE_OIDC_ISSUER;
-const clientId = process.env.HOMEPAGE_OIDC_CLIENT_ID;
-const clientSecret = process.env.HOMEPAGE_OIDC_CLIENT_SECRET;
-const homepageAuthPassword = process.env.HOMEPAGE_AUTH_PASSWORD;
+const issuer = process.env.FOYER_OIDC_ISSUER;
+const clientId = process.env.FOYER_OIDC_CLIENT_ID;
+const clientSecret = process.env.FOYER_OIDC_CLIENT_SECRET;
+const homepageAuthPassword = process.env.FOYER_AUTH_PASSWORD;
 const homepageAuthPasswordDigest = homepageAuthPassword
   ? createHash("sha256").update(homepageAuthPassword, "utf8").digest()
   : null;
@@ -21,7 +21,7 @@ const homepageAuthPasswordDigest = homepageAuthPassword
 // Also done in instrumentation.js
 applyNextAuthEnv();
 
-const defaultScope = process.env.HOMEPAGE_OIDC_SCOPE || "openid email profile";
+const defaultScope = process.env.FOYER_OIDC_SCOPE || "openid email profile";
 const cleanedIssuer = issuer ? issuer.replace(/\/+$/, "") : issuer;
 const hasOidcConfig = Boolean(issuer && clientId && clientSecret);
 const hasAnyOidcConfig = Boolean(issuer || clientId || clientSecret);
@@ -29,13 +29,13 @@ let parsedAuthUrl;
 
 if (authEnabled) {
   if (!process.env.NEXTAUTH_URL) {
-    throw new Error("Homepage auth is enabled but HOMEPAGE_EXTERNAL_URL (or NEXTAUTH_URL) is missing.");
+    throw new Error("Homepage auth is enabled but FOYER_EXTERNAL_URL (or NEXTAUTH_URL) is missing.");
   }
 
   try {
     parsedAuthUrl = new URL(process.env.NEXTAUTH_URL);
   } catch {
-    throw new Error("HOMEPAGE_EXTERNAL_URL (or NEXTAUTH_URL) must be an absolute HTTP(S) URL.");
+    throw new Error("FOYER_EXTERNAL_URL (or NEXTAUTH_URL) must be an absolute HTTP(S) URL.");
   }
 
   if (
@@ -46,7 +46,7 @@ if (authEnabled) {
     parsedAuthUrl.hash
   ) {
     throw new Error(
-      "HOMEPAGE_EXTERNAL_URL (or NEXTAUTH_URL) must be an absolute HTTP(S) URL without credentials, query, or fragment.",
+      "FOYER_EXTERNAL_URL (or NEXTAUTH_URL) must be an absolute HTTP(S) URL without credentials, query, or fragment.",
     );
   }
 
@@ -62,7 +62,7 @@ if (authEnabled) {
 
   if (process.env.NEXTAUTH_SECRET.length < MIN_AUTH_SECRET_LENGTH) {
     throw new Error(
-      `HOMEPAGE_AUTH_SECRET (or NEXTAUTH_SECRET) must be at least ${MIN_AUTH_SECRET_LENGTH} characters. Generate one with: openssl rand -base64 32`,
+      `FOYER_AUTH_SECRET (or NEXTAUTH_SECRET) must be at least ${MIN_AUTH_SECRET_LENGTH} characters. Generate one with: openssl rand -base64 32`,
     );
   }
 }
@@ -88,7 +88,7 @@ if (authEnabled) {
     providers = [
       {
         id: "homepage-oidc",
-        name: process.env.HOMEPAGE_OIDC_NAME || "Homepage OIDC",
+        name: process.env.FOYER_OIDC_NAME || "Homepage OIDC",
         type: "oauth",
         idToken: true,
         checks: ["pkce", "state", "nonce"],

@@ -19,32 +19,32 @@ describe("utils/config/config", () => {
     cache.del("homepageEnvironmentVariables");
   });
 
-  it("substituteEnvironmentVars replaces HOMEPAGE_VAR_* placeholders", async () => {
-    process.env.HOMEPAGE_VAR_FOO = "bar";
+  it("substituteEnvironmentVars replaces FOYER_VAR_* placeholders", async () => {
+    process.env.FOYER_VAR_FOO = "bar";
 
     const mod = await import("./config");
-    expect(mod.substituteEnvironmentVars("x {{HOMEPAGE_VAR_FOO}} y")).toBe("x bar y");
+    expect(mod.substituteEnvironmentVars("x {{FOYER_VAR_FOO}} y")).toBe("x bar y");
   });
 
-  it("substituteEnvironmentVars replaces HOMEPAGE_FILE_* placeholders with file contents", async () => {
+  it("substituteEnvironmentVars replaces FOYER_FILE_* placeholders with file contents", async () => {
     const dir = mkdtempSync(path.join(tmpdir(), "homepage-config-test-"));
     const secretPath = path.join(dir, "secret.txt");
     writeFileSync(secretPath, "secret", "utf8");
 
-    process.env.HOMEPAGE_FILE_SECRET = secretPath;
+    process.env.FOYER_FILE_SECRET = secretPath;
 
     const mod = await import("./config");
-    expect(mod.substituteEnvironmentVars("token={{HOMEPAGE_FILE_SECRET}}")).toBe("token=secret");
+    expect(mod.substituteEnvironmentVars("token={{FOYER_FILE_SECRET}}")).toBe("token=secret");
   });
 
   it.each(["pa$$word", "pa$&word", "pa$`word", "pa$'word", "pa$1word"])(
     "substituteEnvironmentVars preserves literal environment value %j in every occurrence",
     async (secret) => {
-      process.env.HOMEPAGE_VAR_SECRET = secret;
+      process.env.FOYER_VAR_SECRET = secret;
 
       const mod = await import("./config");
       expect(
-        mod.substituteEnvironmentVars("before {{HOMEPAGE_VAR_SECRET}} between {{HOMEPAGE_VAR_SECRET}} after"),
+        mod.substituteEnvironmentVars("before {{FOYER_VAR_SECRET}} between {{FOYER_VAR_SECRET}} after"),
       ).toBe(`before ${secret} between ${secret} after`);
     },
   );
@@ -57,11 +57,11 @@ describe("utils/config/config", () => {
       writeFileSync(secretPath, secret, "utf8");
 
       try {
-        process.env.HOMEPAGE_FILE_SECRET = secretPath;
+        process.env.FOYER_FILE_SECRET = secretPath;
 
         const mod = await import("./config");
         expect(
-          mod.substituteEnvironmentVars("before {{HOMEPAGE_FILE_SECRET}} between {{HOMEPAGE_FILE_SECRET}} after"),
+          mod.substituteEnvironmentVars("before {{FOYER_FILE_SECRET}} between {{FOYER_FILE_SECRET}} after"),
         ).toBe(`before ${secret} between ${secret} after`);
       } finally {
         unlinkSync(secretPath);
@@ -70,15 +70,15 @@ describe("utils/config/config", () => {
     },
   );
 
-  it("getSettings reads from HOMEPAGE_CONFIG_DIR and converts layout list to an object", async () => {
+  it("getSettings reads from FOYER_CONFIG_DIR and converts layout list to an object", async () => {
     const dir = mkdtempSync(path.join(tmpdir(), "homepage-settings-test-"));
-    process.env.HOMEPAGE_CONFIG_DIR = dir;
-    process.env.HOMEPAGE_VAR_TITLE = "MyTitle";
+    process.env.FOYER_CONFIG_DIR = dir;
+    process.env.FOYER_VAR_TITLE = "MyTitle";
 
     // Create a minimal settings.yaml; checkAndCopyConfig will see it exists and won't copy skeleton.
     writeFileSync(
       path.join(dir, "settings.yaml"),
-      ['title: "{{HOMEPAGE_VAR_TITLE}}"', "layout:", "  - GroupA:", "      style: row"].join("\n"),
+      ['title: "{{FOYER_VAR_TITLE}}"', "layout:", "  - GroupA:", "      style: row"].join("\n"),
       "utf8",
     );
 

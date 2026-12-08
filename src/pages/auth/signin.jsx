@@ -270,7 +270,7 @@ export async function getServerSideProps(context) {
     props: {
       providers,
       settings,
-      autoLogin: process.env.HOMEPAGE_OIDC_AUTO_LOGIN === "true",
+      autoLogin: process.env.FOYER_OIDC_AUTO_LOGIN === "true",
       ...(await serverSideTranslations(language)),
     },
   };

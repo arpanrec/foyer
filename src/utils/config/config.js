@@ -6,11 +6,11 @@ import cache from "memory-cache";
 import { loadYaml } from "utils/config/yaml";
 
 const cacheKey = "homepageEnvironmentVariables";
-const homepageVarPrefix = "HOMEPAGE_VAR_";
-const homepageFilePrefix = "HOMEPAGE_FILE_";
+const homepageVarPrefix = "FOYER_VAR_";
+const homepageFilePrefix = "FOYER_FILE_";
 
-export const CONF_DIR = process.env.HOMEPAGE_CONFIG_DIR
-  ? process.env.HOMEPAGE_CONFIG_DIR
+export const CONF_DIR = process.env.FOYER_CONFIG_DIR
+  ? process.env.FOYER_CONFIG_DIR
   : join(process.cwd(), "config");
 
 export default function checkAndCopyConfig(config) {
