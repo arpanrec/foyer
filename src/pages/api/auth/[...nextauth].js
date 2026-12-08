@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { randomBytes, scrypt, scryptSync, timingSafeEqual } from "node:crypto";
 
 import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
@@ -14,9 +14,22 @@ const issuer = process.env.FOYER_OIDC_ISSUER;
 const clientId = process.env.FOYER_OIDC_CLIENT_ID;
 const clientSecret = process.env.FOYER_OIDC_CLIENT_SECRET;
 const homepageAuthPassword = process.env.FOYER_AUTH_PASSWORD;
-const homepageAuthPasswordDigest = homepageAuthPassword
-  ? createHash("sha256").update(homepageAuthPassword, "utf8").digest()
-  : null;
+// The configured password is hashed with scrypt and a random per-process salt, so a later sign-in attempt costs the same
+// work as an attacker's guess would. The equal-length hashes also give timingSafeEqual two buffers of the same size
+const passwordSalt = randomBytes(16);
+const passwordHashLength = 64;
+const hashPasswordSync = (password) => scryptSync(password, passwordSalt, passwordHashLength);
+const hashPassword = (password) =>
+  new Promise((resolve, reject) => {
+    scrypt(password, passwordSalt, passwordHashLength, (error, derivedKey) => {
+      if (error) {
+        reject(error);
+      } else {
+        resolve(derivedKey);
+      }
+    });
+  });
+const homepageAuthPasswordDigest = homepageAuthPassword ? hashPasswordSync(homepageAuthPassword) : null;
 
 // Also done in instrumentation.js
 applyNextAuthEnv();
@@ -124,7 +137,7 @@ if (authEnabled) {
             logFailedPasswordSignIn();
             return null;
           }
-          const providedDigest = createHash("sha256").update(provided, "utf8").digest();
+          const providedDigest = await hashPassword(provided);
           const isMatch = timingSafeEqual(providedDigest, homepageAuthPasswordDigest);
           if (!isMatch) {
             logFailedPasswordSignIn();
