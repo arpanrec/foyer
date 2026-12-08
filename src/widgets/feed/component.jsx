@@ -5,6 +5,7 @@ import { useTranslation } from "next-i18next/pages";
 import { useContext } from "react";
 import { SettingsContext } from "utils/contexts/settings";
 
+import { proxiedImageUrl } from "utils/image-url";
 import useWidgetAPI from "utils/proxy/use-widget-api";
 
 const rowClassName = "rounded-md bg-theme-200/50 dark:bg-theme-900/20 text-theme-700 dark:text-theme-200 text-xs";
@@ -45,7 +46,7 @@ function ListItem({ item, target }) {
     >
       {item.image && (
         <img
-          src={item.image}
+          src={proxiedImageUrl(item.image)}
           alt=""
           loading="lazy"
           decoding="async"
@@ -66,7 +67,7 @@ function GridItem({ item, target }) {
       <div className="relative aspect-video w-full overflow-hidden bg-theme-200/50 dark:bg-theme-900/30">
         {item.image && (
           <img
-            src={item.image}
+            src={proxiedImageUrl(item.image)}
             alt=""
             loading="lazy"
             decoding="async"

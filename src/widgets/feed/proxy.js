@@ -3,6 +3,7 @@ import cache from "memory-cache";
 import { httpUrl, parseFeed } from "./utils";
 
 import getServiceWidget from "utils/config/service-helpers";
+import { allowImageUrl } from "utils/image-allowlist";
 import createLogger from "utils/logger";
 import { sanitizeErrorURL } from "utils/proxy/api-helpers";
 import { httpProxy } from "utils/proxy/http";
@@ -56,7 +57,9 @@ export default async function feedProxyHandler(req, res) {
   const maxItems = limit > 0 ? limit : 5;
   const showImages = widget.images !== false && widget.images !== "false";
 
-  return res.status(200).json({
-    items: items.slice(0, maxItems).map(({ image, ...item }) => (showImages && image ? { ...item, image } : item)),
-  });
+  const shown = items.slice(0, maxItems).map(({ image, ...item }) => (showImages && image ? { ...item, image } : item));
+  // a feed's images come from the internet, so the image proxy fetches them from public hosts only
+  await Promise.all(shown.map((item) => allowImageUrl(item.image, { external: true })));
+
+  return res.status(200).json({ items: shown });
 }

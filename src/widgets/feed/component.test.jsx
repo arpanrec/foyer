@@ -56,7 +56,7 @@ describe("widgets/feed/component", () => {
     const link = screen.getByText("With image").closest("a");
     expect(link).toHaveAttribute("href", "https://example.com/1");
     expect(link).toHaveAttribute("target", "_self");
-    expect(link.querySelector("img")).toHaveAttribute("src", "https://example.com/1.jpg");
+    expect(link.querySelector("img")).toHaveAttribute("src", "/api/icon-proxy?url=https%3A%2F%2Fexample.com%2F1.jpg");
     expect(screen.getByText("No link").closest("a")).toBeNull();
     expect(container.querySelectorAll("img")).toHaveLength(1);
   });
