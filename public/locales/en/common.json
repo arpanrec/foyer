@@ -60,6 +60,9 @@
         "warning": "Dark Reader is active and may break this dashboard's theme. Turn it off for this site.",
         "dismiss": "Dismiss"
     },
+    "loading": {
+        "label": "Loading"
+    },
     "widget": {
         "missing_type": "Missing Widget Type: {{type}}",
         "api_error": "API Error",

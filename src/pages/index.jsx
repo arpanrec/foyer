@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import BookmarksGroup from "components/bookmarks/group";
 import DarkReaderBanner from "components/dark-reader-banner";
+import { LoadingScreen } from "components/loading";
 import ErrorBoundary from "components/errorboundry";
 import QuickLaunch from "components/quicklaunch";
 import ServicesGroup from "components/services/group";
@@ -101,11 +102,7 @@ function Index({ initialSettings, fallback }) {
   }
 
   if (stale) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="w-24 h-24 border-2 border-theme-400 border-solid rounded-full animate-spin border-t-transparent" />
-      </div>
-    );
+    return <LoadingScreen />;
   }
 
   if (errorsData && errorsData.length > 0) {
