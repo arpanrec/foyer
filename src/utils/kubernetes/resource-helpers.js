@@ -1,6 +1,5 @@
 import { CustomObjectsApi } from "@kubernetes/client-node";
 
-import { substituteEnvironmentVars } from "utils/config/config";
 import {
   ANNOTATION_BASE,
   ANNOTATION_WIDGET_BASE,
@@ -126,13 +125,6 @@ export async function constructedServiceFromResource(resource) {
       );
     }
   });
-
-  try {
-    constructedService = JSON.parse(substituteEnvironmentVars(JSON.stringify(constructedService)));
-  } catch (e) {
-    logger.error("Error attempting k8s environment variable substitution.");
-    logger.debug(e);
-  }
 
   return constructedService;
 }

@@ -71,7 +71,7 @@ describe("utils/kubernetes/resource-helpers", () => {
     ).toBe(true);
   });
 
-  it("constructs a service from an ingress and applies widget annotations + env substitution", async () => {
+  it("constructs a service from an ingress and applies widget annotations", async () => {
     const base = "foyer.arpanrec.com";
     const resource = {
       kind: "Ingress",
@@ -80,8 +80,8 @@ describe("utils/kubernetes/resource-helpers", () => {
         namespace: "ns",
         annotations: {
           [`${base}/external`]: "TRUE",
-          [`${base}/description`]: "${DESC}",
-          [`${base}/icon`]: "${ICON}",
+          [`${base}/description`]: "desc",
+          [`${base}/icon`]: "mdi:test",
           [`${base}/pod-selector`]: "app=test",
           [`${base}/ping`]: "http://example.com/ping",
           [`${base}/siteMonitor`]: "http://example.com/health",
@@ -108,7 +108,6 @@ describe("utils/kubernetes/resource-helpers", () => {
     expect(service.statusStyle).toBe("dot");
     expect(service.widget.type).toBe("kubernetes");
     expect(service.widget.url).toBe("http://x");
-    expect(substituteEnvironmentVars).toHaveBeenCalled();
   });
 
   it("constructs a href from an HTTPRoute using the gateway listener protocol", async () => {
@@ -232,29 +231,5 @@ describe("utils/kubernetes/resource-helpers", () => {
     const service = await constructedServiceFromResource(resource);
     expect(service.href).toBe("http://example.com/r");
     expect(logger.error).toHaveBeenCalledWith("Error getting gateways: %s", "Required parameter namespace was null");
-  });
-
-  it("logs and recovers when environment substitution yields invalid json", async () => {
-    substituteEnvironmentVars.mockImplementationOnce(() => "{bad json");
-
-    const base = "foyer.arpanrec.com";
-    const resource = {
-      kind: "Ingress",
-      metadata: {
-        name: "app",
-        namespace: "ns",
-        annotations: {
-          [`${base}/enabled`]: "true",
-        },
-      },
-      spec: {
-        rules: [{ host: "example.com", http: { paths: [{ path: "/app" }] } }],
-      },
-    };
-
-    const service = await constructedServiceFromResource(resource);
-    expect(service.name).toBe("app");
-    expect(logger.error).toHaveBeenCalledWith("Error attempting k8s environment variable substitution.");
-    expect(logger.debug).toHaveBeenCalled();
   });
 });
