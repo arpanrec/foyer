@@ -9,7 +9,7 @@ const { state, getServiceWidget, calendarProxy } = vi.hoisted(() => ({
 }));
 
 vi.mock("utils/logger", () => ({
-  default: () => ({ debug: vi.fn(), error: vi.fn() }),
+  default: () => ({ debug: vi.fn(), warn: vi.fn(), error: vi.fn() }),
 }));
 
 vi.mock("utils/config/service-helpers", () => ({ default: getServiceWidget }));
@@ -302,6 +302,36 @@ describe("pages/api/services/proxy", () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.body.endpoint).toBe("list?limit=10&q=test");
+  });
+
+  it("leaves out a mapped param the widget did not send", async () => {
+    getServiceWidget.mockResolvedValue({ type: "queryparams" });
+    handlerFn.handler.mockImplementation(async (req, res) => res.status(200).json({ endpoint: req.query.endpoint }));
+
+    const req = {
+      method: "GET",
+      query: { group: "g", service: "s", index: "0", endpoint: "list", query: JSON.stringify({ q: "test" }) },
+    };
+    const res = createMockRes();
+
+    await servicesProxy(req, res);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.endpoint).not.toContain("undefined");
+    expect(res.body.endpoint).toContain("q=test");
+  });
+
+  it.each(["{not json", "[1,2]", "null", '"text"'])("answers 400 when the query is %s", async (query) => {
+    getServiceWidget.mockResolvedValue({ type: "queryparams" });
+
+    const req = { method: "GET", query: { group: "g", service: "s", index: "0", endpoint: "list", query } };
+    const res = createMockRes();
+
+    await servicesProxy(req, res);
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toEqual({ error: "Invalid query" });
+    expect(handlerFn.handler).not.toHaveBeenCalled();
   });
 
   it("passes mapping headers via req.extraHeaders and uses mapping.proxyHandler when provided", async () => {

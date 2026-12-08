@@ -4,7 +4,7 @@ import createMockRes from "test-utils/create-mock-res";
 
 const { getServiceWidget, logger, genericHandler, allowedHandler, mappedHandler, calendarHandler } = vi.hoisted(() => ({
   getServiceWidget: vi.fn(),
-  logger: { debug: vi.fn(), error: vi.fn() },
+  logger: { debug: vi.fn(), warn: vi.fn(), error: vi.fn() },
   genericHandler: vi.fn(),
   allowedHandler: vi.fn(),
   mappedHandler: vi.fn(),

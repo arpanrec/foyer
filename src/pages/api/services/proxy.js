@@ -8,6 +8,18 @@ import widgets from "widgets/widgets";
 
 const logger = createLogger("servicesProxy");
 
+// The JSON `query` parameter as an object of widget option values, or null when it is not valid JSON or not an object
+function parseQueryParams(rawQuery) {
+  let queryParams;
+  try {
+    queryParams = JSON.parse(rawQuery);
+  } catch {
+    return null;
+  }
+  if (!queryParams || typeof queryParams !== "object" || Array.isArray(queryParams)) return null;
+  return queryParams;
+}
+
 function getSafeSegments(rawSegments, allowedSegments) {
   if (typeof rawSegments !== "string" || !Array.isArray(allowedSegments)) return null;
 
@@ -58,7 +70,7 @@ async function handler(req, res) {
     const widget = widgets[type];
 
     if (!widget) {
-      logger.debug("Unknown proxy service type: %s", type);
+      logger.warn("Unknown proxy service type: %s", type);
       return res.status(403).json({ error: "Unknown proxy service type" });
     }
 
@@ -82,12 +94,12 @@ async function handler(req, res) {
         const endpointProxy = mapping?.proxyHandler || serviceProxyHandler;
 
         if (mapping?.method && mapping.method !== req.method) {
-          logger.debug("Unsupported method: %s", req.method);
+          logger.warn("Unsupported method: %s", req.method);
           return res.status(403).json({ error: "Unsupported method" });
         }
 
         if (!endpoint) {
-          logger.debug("Unsupported service endpoint: %s", type);
+          logger.warn("Unsupported service endpoint: %s", type);
           return res.status(403).json({ error: "Unsupported service endpoint" });
         }
 
@@ -98,14 +110,23 @@ async function handler(req, res) {
         if (mapping.segments || req.query.segments) {
           const segments = getSafeSegments(req.query.segments, mapping.segments);
           if (!segments) {
-            logger.debug("Unsupported segments");
+            logger.warn('Unsupported segments for the %s widget of service "%s" in group "%s"', type, service, group);
             return res.status(403).json({ error: "Unsupported segment" });
           }
           req.query.endpoint = formatApiCall(endpoint, segments);
         }
 
         if (req.query.query && (mappingParams || optionalParams)) {
-          const queryParams = JSON.parse(req.query.query);
+          const queryParams = parseQueryParams(req.query.query);
+          if (!queryParams) {
+            logger.warn(
+              'The query parameter is not a JSON object for the %s widget of service "%s" in group "%s"',
+              type,
+              service,
+              group,
+            );
+            return res.status(400).json({ error: "Invalid query" });
+          }
 
           let filteredOptionalParams = [];
           if (optionalParams) filteredOptionalParams = optionalParams.filter((p) => queryParams[p] !== undefined);
@@ -114,7 +135,10 @@ async function handler(req, res) {
           if (mappingParams) params = params.concat(mappingParams);
           if (filteredOptionalParams) params = params.concat(filteredOptionalParams);
 
-          const query = new URLSearchParams(params.map((p) => [p, queryParams[p]]));
+          // a mapped param the widget did not send is left out instead of sent upstream as "undefined"
+          const query = new URLSearchParams(
+            params.flatMap((p) => (queryParams[p] === undefined ? [] : [[p, String(queryParams[p])]])),
+          );
           req.query.endpoint = `${req.query.endpoint}?${query}`;
         }
 
@@ -141,7 +165,7 @@ async function handler(req, res) {
       return res.status(403).json({ error: "Unmapped proxy request." });
     }
 
-    logger.debug("Unknown proxy service type: %s", type);
+    logger.warn("Unknown proxy service type: %s", type);
     return res.status(403).json({ error: "Unknown proxy service type" });
   } catch (e) {
     if (e) logger.error(e);
