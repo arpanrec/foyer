@@ -1,12 +1,22 @@
-import { xml2json } from "xml-js";
-
 import { fritzboxDefaultFields } from "./component";
 
 import getServiceWidget from "utils/config/service-helpers";
 import createLogger from "utils/logger";
 import { httpProxy } from "utils/proxy/http";
+import { xmlToCompact } from "utils/xml";
 
 const logger = createLogger("fritzboxProxyHandler");
+
+// The SOAP reply is Envelope > Body > <Action>Response, and the response holds one element per returned value
+function firstChild(node) {
+  const child = Object.entries(node ?? {}).find(([name]) => !name.startsWith("_"))?.[1];
+  return Array.isArray(child) ? child[0] : child;
+}
+
+function textOf(node) {
+  const text = (Array.isArray(node) ? node.at(-1) : node)?._text;
+  return (Array.isArray(text) ? text[0] : text) || "";
+}
 
 async function requestEndpoint(apiBaseUrl, service, action) {
   const servicePath = service === "WANIPConnection" ? "WANIPConn1" : "WANCommonIFC1";
@@ -32,11 +42,11 @@ async function requestEndpoint(apiBaseUrl, service, action) {
   }
   const response = {};
   try {
-    const jsonData = JSON.parse(xml2json(data));
-    const responseElements = jsonData?.elements?.[0]?.elements?.[0]?.elements?.[0]?.elements || [];
-    responseElements.forEach((element) => {
-      response[element.name] = element.elements?.[0].text || "";
-    });
+    const envelope = firstChild(xmlToCompact(String(data)));
+    const soapResponse = firstChild(firstChild(envelope));
+    for (const [name, element] of Object.entries(soapResponse ?? {})) {
+      if (!name.startsWith("_")) response[name] = textOf(element);
+    }
   } catch (e) {
     logger.debug(`Failed parsing ${service}->${action} response:`, data);
     throw new Error(`Failed parsing '${action}' response`);
