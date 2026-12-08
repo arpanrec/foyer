@@ -14,9 +14,8 @@ This page lists the environment variables that configure Foyer. Set runtime vari
 | `FOYER_EXTERNAL_URL`       | none                     | Absolute URL users open Foyer at, including scheme and port when needed. Required when [authentication](/installation/#security--authentication) is enabled.                                                                  |
 | `FOYER_PROXY_DISABLE_IPV6` | `false`                  | Set to `true` to make requests from widget proxies use IPv4 only.                                                                                                                                                             |
 | `PORT`                     | `3000`                   | Port the server listens on. Also used to build the default allowed hosts (`localhost:<port>`, `127.0.0.1:<port>`, `[::1]:<port>`).                                                                                            |
-| `HOSTNAME`                 | `::`                     | Docker image only. Address the server binds to. The entrypoint falls back to `0.0.0.0` when it cannot bind to IPv6. `foyer server` ignores it and takes `--hostname`, and `pnpm start` ignores it too.                        |
+| `HOSTNAME`                 | `::`                     | Docker image only. Address the server binds to. The entrypoint falls back to `0.0.0.0` when it cannot bind to IPv6. `pnpm start` ignores it.                                                                                  |
 | `FOYER_BUILDTIME`          | none                     | Docker image only. The entrypoint sets it to the container start time. It is part of the config hash, so open dashboards reload after the container restarts.                                                                 |
-| `FOYER_APP_DIR`            | working directory        | Folder that holds `public/locales`. The `foyer` command sets it to the installed package; leave it unset otherwise.                                                                                                           |
 | `FOYER_DATA_DIR`           | `/tmp/foyer`             | Folder for Foyer's own on-disk state: `foyer.log` under `logs/`, see [Logging](#logging). Foyer uses the path as written, so a relative path is read from the working directory; use an absolute path.                        |
 | `PUID`, `PGID`             | `0`                      | Docker image only. User and group ID the server runs as. The entrypoint changes ownership of `/app/config` to match.                                                                                                          |
 
@@ -48,15 +47,6 @@ Setting up sign-in is described in [Security & Authentication](/installation/#se
 | `FOYER_OIDC_AUTO_LOGIN`    | `false`                   | Set to `true` to send unauthenticated visitors straight to the OIDC provider. `/auth/signin?autologin=0` still shows the login page. |
 | `NEXTAUTH_SECRET`          | `FOYER_AUTH_SECRET`       | Takes precedence over `FOYER_AUTH_SECRET` when set.                                                                                  |
 | `NEXTAUTH_URL`             | from `FOYER_EXTERNAL_URL` | Full auth URL, such as `https://example.com/api/auth`. Takes precedence over `FOYER_EXTERNAL_URL` when set.                          |
-
-## MCP
-
-See [Model Context Protocol](/configs/mcp/) for the endpoint itself.
-
-| Variable            | Default | Description                                                                                                                      |
-| ------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `FOYER_MCP_ENABLED` | `false` | Set to `true` to enable the `/api/mcp` endpoint.                                                                                 |
-| `FOYER_MCP_TOKEN`   | none    | Bearer token for MCP clients that cannot use a browser session. At least 32 characters. Required when Foyer auth is not enabled. |
 
 ## Logging
 

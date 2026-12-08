@@ -42,13 +42,7 @@ export default defineConfig({
                 { label: "Home", link: "/" },
                 {
                     label: "Installation",
-                    items: [
-                        "installation",
-                        "installation/docker",
-                        "installation/kubernetes",
-                        "installation/npm",
-                        "installation/source",
-                    ],
+                    items: ["installation", "installation/docker", "installation/kubernetes", "installation/source"],
                 },
                 {
                     label: "Configuration",
@@ -62,7 +56,6 @@ export default defineConfig({
                         "configs/kubernetes",
                         "configs/docker",
                         "configs/proxmox",
-                        "configs/mcp",
                         "configs/custom-css-js",
                         "configs/large-config",
                     ],

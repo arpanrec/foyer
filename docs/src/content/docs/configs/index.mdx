@@ -5,7 +5,7 @@ description: Foyer Configuration
 
 import { TabItem, Tabs } from "@astrojs/starlight/components";
 
-Foyer reads its configuration from one file, the config file: a [Nunjucks](https://mozilla.github.io/nunjucks/) template that renders to [JSONC](https://code.visualstudio.com/docs/languages/json#_json-with-comments), JSON that allows comments and trailing commas. Its path comes from `FOYER_CONFIG_FILE`, which defaults to `foyer.config.jsonc.njk` in the working directory; the Docker image sets it to `/app/config/foyer.config.jsonc.njk`. Without this file the dashboard shows an error in place of your services. `foyer init <dir>` writes a starter folder, see [npm installation](/installation/npm/).
+Foyer reads its configuration from one file, the config file: a [Nunjucks](https://mozilla.github.io/nunjucks/) template that renders to [JSONC](https://code.visualstudio.com/docs/languages/json#_json-with-comments), JSON that allows comments and trailing commas. Its path comes from `FOYER_CONFIG_FILE`, which defaults to `foyer.config.jsonc.njk` in the working directory; the Docker image sets it to `/app/config/foyer.config.jsonc.njk`. Without this file the dashboard shows an error in place of your services. The repository has a starter config in [`src/skeleton/`](https://github.com/arpanrec/foyer/tree/dev/src/skeleton): copy the folder and edit it..
 
 The config renders to one JSON object with these members:
 
@@ -164,16 +164,16 @@ The reload button in the dashboard footer loads the config again without a resta
 
 ## Schema
 
-The `@arpanrec/foyer` package ships a JSON Schema of the rendered config at `@arpanrec/foyer/schema.json`. An editor that reads JSONC can check a config against it through a `$schema` key, which Foyer ignores:
+Foyer has a JSON Schema of the rendered config, `src/foyer-config/foyer.schema.json` in the repository. An editor that reads JSONC can check a config against it through a `$schema` key, which Foyer ignores:
 
 ```jsonc
 {
-    "$schema": "https://cdn.jsdelivr.net/npm/@arpanrec/foyer/src/foyer-config/foyer.schema.json",
+    "$schema": "https://foyer.arpanrec.com/foyer.schema.json",
     "settings": { "title": "My dashboard" },
 }
 ```
 
-The docs site serves the same schema at `https://foyer.arpanrec.com/foyer.schema.json`, the URL its `$id` names, built from the latest release of these docs. A `$schema` pointing at a versioned package URL, as `foyer init` writes, keeps checking against the Foyer version you run.
+The docs site serves the schema at `https://foyer.arpanrec.com/foyer.schema.json`, the URL its `$id` names, built from the latest release of these docs.
 
 Editors treat a `.njk` file as a template, not as JSONC. To get JSONC checks in VS Code, map the extension to JSONC in your settings, `"files.associations": { "*.jsonc.njk": "jsonc" }`, and expect it to flag the template tags that sit outside strings, such as `{% include %}`.
 

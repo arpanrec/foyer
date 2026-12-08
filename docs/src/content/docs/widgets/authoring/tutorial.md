@@ -7,7 +7,7 @@ In this guide, we'll walk through the process of creating a custom widget for Fo
 
 **Prerequisites:**
 
-- Basic knowledge of React and TypeScript
+- Basic knowledge of React and JavaScript
 - Familiarity with the Foyer platform
 - Understanding of JSON and API interactions
 
@@ -19,51 +19,36 @@ This guide makes use of a fake API, which would return a JSON response as such, 
 { "key1": 123, "key2": 456, "key3": 789 }
 ```
 
-## Declare the types
+## Set up the widget definition
 
 Create a new folder for your widget in the `src/widgets` directory. Name the folder `yourwidget`.
 
-Inside the `yourwidget` folder, create a new file named `types.ts`. It holds the type of the API response, so the component knows which fields `data` has.
+Inside the `yourwidget` folder, create a new file named `widget.js`. This file will contain the metadata for your widget.
 
-```ts title="src/widgets/yourwidget/types.ts"
-export type YourWidgetInfo = {
-    key1: number;
-    key2: number;
-    key3: number;
-};
-```
+Open the `widget.js` file and add the following code:
 
-A widget that reads its own options from the user's configuration also declares an options type here, with every property optional.
-
-## Set up the widget definition
-
-Inside the `yourwidget` folder, create a new file named `widget.ts`. This file will contain the metadata for your widget.
-
-Open the `widget.ts` file and add the following code:
-
-```ts title="src/widgets/yourwidget/widget.ts"
-import type { WidgetDefinition } from "@/types/widget-definition";
-import genericProxyHandler from "@/utils/proxy/handlers/generic"; // (1)!
+```js title="src/widgets/yourwidget/widget.js"
+import genericProxyHandler from "utils/proxy/handlers/generic"; // (1)!
 
 const widget = /* (2)! */ {
-    api: "{url}/{endpoint}" /* (3)! */,
-    proxyHandler: genericProxyHandler /* (1)! */,
+  api: "{url}/{endpoint}" /* (3)! */,
+  proxyHandler: genericProxyHandler /* (1)! */,
 
-    mappings: /* (4)! */ {
-        info: /* (5)! */ {
-            endpoint: "v1/info" /* (6)! */,
-        },
+  mappings: /* (4)! */ {
+    info: /* (5)! */ {
+      endpoint: "v1/info" /* (6)! */,
     },
-} satisfies WidgetDefinition;
+  },
+};
 
 export default widget;
 ```
 
-1. We import the `genericProxyHandler` from the `@/utils/proxy/handlers/generic` module. The `genericProxyHandler` is a generic handler that can be used to fetch data from an API. We then assign the `genericProxyHandler` to the `proxyHandler` property of the `widget` object. There are other handlers available that you can use depending on your requirements. You can also create custom handlers if needed.
-2. We define a `widget` object that contains the metadata for the widget. `satisfies WidgetDefinition` makes TypeScript check its shape.
+1. We import the `genericProxyHandler` from the `utils/proxy/handlers/generic` module. The `genericProxyHandler` is a generic handler that can be used to fetch data from an API. We then assign the `genericProxyHandler` to the `proxyHandler` property of the `widget` object. There are other handlers available that you can use depending on your requirements. You can also create custom handlers if needed.
+2. We define a `widget` object that contains the metadata for the widget.
 3. The API endpoint to fetch data from. You can use placeholders like `{url}` and `{endpoint}` to dynamically generate the API endpoint based on the widget configuration.
 4. An object that contains mappings for different endpoints. Each mapping should have an `endpoint` property that specifies the endpoint to fetch data from.
-5. A mapping named `info` that specifies the `v1/info` endpoint to fetch data from. This would be called from the component as such: `#!ts useWidgetAPI(widget, "info");`
+5. A mapping named `info` that specifies the `v1/info` endpoint to fetch data from. This would be called from the component as such: `#!js useWidgetAPI(widget, "info");`
 6. The `endpoint` property of the `info` mapping specifies the endpoint to fetch data from. There are other properties you can pass to the mapping, such as `method`, `headers`, and `body`.
 
 :::caution[Important]
@@ -86,40 +71,36 @@ Add English only. The other languages are translated separately. The [translatio
 
 ## Create the widget component
 
-Create a new file for your widgets component, named `component.tsx`, in the `src/widgets/yourwidget` directory. We'll build the contents of the `component.tsx` file step by step.
+Create a new file for your widgets component, named `component.jsx`, in the `src/widgets/yourwidget` directory. We'll build the contents of the `component.jsx` file step by step.
 
 First, we'll import the necessary dependencies:
 
-```tsx title="src/widgets/yourwidget/component.tsx"
+```jsx title="src/widgets/yourwidget/component.jsx"
 import { useTranslation } from "next-i18next/pages"; // (1)!
 
-import Block from "@/components/services/widget/block"; // (2)!
-import Container from "@/components/services/widget/container"; // (3)!
-import type { WidgetProps } from "@/types/service"; // (4)!
-import useWidgetAPI from "@/utils/proxy/use-widget-api"; // (5)!
-import type { YourWidgetInfo } from "@/widgets/yourwidget/types"; // (6)!
+import Block from "components/services/widget/block"; // (2)!
+import Container from "components/services/widget/container"; // (3)!
+import useWidgetAPI from "utils/proxy/use-widget-api"; // (4)!
 ```
 
-1. `#!ts useTranslation()` is a hook provided by `next-i18next` that allows us to access the translation strings
+1. `#!js useTranslation()` is a hook provided by `next-i18next` that allows us to access the translation strings
 2. `#!jsx <Block>` is a custom component that we'll use to show one value.
 3. `#!jsx <Container>` is a custom component that we'll use to structure our widget.
-4. `#!ts WidgetProps` types the props every widget component receives.
-5. `#!ts useWidgetAPI(widget, endpoint)` is a custom hook that we'll use to fetch data from an API.
-6. The response type we declared in `types.ts`.
+4. `#!js useWidgetAPI(widget, endpoint)` is a custom hook that we'll use to fetch data from an API.
 
 ---
 
 Next, we'll define a functional component named `Component` that takes a `service` prop.
 
-```tsx title="src/widgets/yourwidget/component.tsx"
-export default function Component({ service }: WidgetProps) {}
+```jsx title="src/widgets/yourwidget/component.jsx"
+export default function Component({ service }) {}
 ```
 
 ---
 
 We grab the helper functions from the `useTranslation` hook.
 
-```tsx title="src/widgets/yourwidget/component.tsx"
+```jsx title="src/widgets/yourwidget/component.jsx"
 const { t } = useTranslation();
 ```
 
@@ -127,16 +108,16 @@ const { t } = useTranslation();
 
 We destructure the `widget` object from the `service` prop. The `widget` object contains the metadata for the widget, such as the API endpoint to fetch data from.
 
-```tsx title="src/widgets/yourwidget/component.tsx"
+```jsx title="src/widgets/yourwidget/component.jsx"
 const { widget } = service;
 ```
 
 ---
 
-Now, the fun part! We use the `useWidgetAPI` hook to fetch data from an API. Here the `useWidgetAPI` hook gets the `widget` object and the API endpoint to fetch data from. The type argument is the shape of the response, so `data.key1` is a `number`. The `useWidgetAPI` hook returns an object with `data` and `error` properties.
+Now, the fun part! We use the `useWidgetAPI` hook to fetch data from an API. Here the `useWidgetAPI` hook gets the `widget` object and the API endpoint to fetch data from. The `useWidgetAPI` hook returns an object with `data` and `error` properties.
 
-```tsx title="src/widgets/yourwidget/component.tsx"
-const { data, error } = useWidgetAPI<YourWidgetInfo>(widget, "info");
+```jsx title="src/widgets/yourwidget/component.jsx"
+const { data, error } = useWidgetAPI(widget, "info");
 ```
 
 :::tip[API Tips]
@@ -153,9 +134,9 @@ Next, we check if there's an error or no data.
 
 If there's an error, we return a `Container` and pass it the `service` and `error` as props. The `Container` component will handle displaying the error message.
 
-```tsx title="src/widgets/yourwidget/component.tsx"
+```jsx title="src/widgets/yourwidget/component.jsx"
 if (error) {
-    return <Container service={service} error={error} />;
+  return <Container service={service} error={error} />;
 }
 ```
 
@@ -163,15 +144,15 @@ if (error) {
 
 If there's no data, we return a `Container` component with three `Block` components, each with a `label`.
 
-```tsx title="src/widgets/yourwidget/component.tsx"
+```jsx title="src/widgets/yourwidget/component.jsx"
 if (!data) {
-    return (
-        <Container service={service}>
-            <Block label="yourwidget.key1" />
-            <Block label="yourwidget.key2" />
-            <Block label="yourwidget.key3" />
-        </Container>
-    );
+  return (
+    <Container service={service}>
+      <Block label="yourwidget.key1" />
+      <Block label="yourwidget.key2" />
+      <Block label="yourwidget.key3" />
+    </Container>
+  );
 }
 ```
 
@@ -191,91 +172,89 @@ We're using the `common.number` translation key to format the data values as num
 
 There are a large number of `common` numerical translation keys available, which you can learn more about in the [Translation Guide](/widgets/authoring/translations/).
 
-```tsx title="src/widgets/yourwidget/component.tsx"
+```jsx title="src/widgets/yourwidget/component.jsx"
 return (
-    <Container service={service}>
-        <Block label="yourwidget.key1" value={t("common.number", { value: data.key1 })} />
-        <Block label="yourwidget.key2" value={t("common.number", { value: data.key2 })} />
-        <Block label="yourwidget.key3" value={t("common.number", { value: data.key3 })} />
-    </Container>
+  <Container service={service}>
+    <Block label="yourwidget.key1" value={t("common.number", { value: data.key1 })} />
+    <Block label="yourwidget.key2" value={t("common.number", { value: data.key2 })} />
+    <Block label="yourwidget.key3" value={t("common.number", { value: data.key3 })} />
+  </Container>
 );
 ```
 
 ---
 
-Here's the complete `component.tsx` file:
+Here's the complete `component.jsx` file:
 
-```tsx title="src/widgets/yourwidget/component.tsx"
+```jsx title="src/widgets/yourwidget/component.jsx"
 import { useTranslation } from "next-i18next/pages";
 
-import Block from "@/components/services/widget/block";
-import Container from "@/components/services/widget/container";
-import type { WidgetProps } from "@/types/service";
-import useWidgetAPI from "@/utils/proxy/use-widget-api";
-import type { YourWidgetInfo } from "@/widgets/yourwidget/types";
+import Block from "components/services/widget/block";
+import Container from "components/services/widget/container";
+import useWidgetAPI from "utils/proxy/use-widget-api";
 
-export default function Component({ service }: WidgetProps) {
-    const { t } = useTranslation();
-    const { widget } = service;
-    const { data, error } = useWidgetAPI<YourWidgetInfo>(widget, "info");
+export default function Component({ service }) {
+  const { t } = useTranslation();
+  const { widget } = service;
+  const { data, error } = useWidgetAPI(widget, "info");
 
-    if (error) {
-        return <Container service={service} error={error} />;
-    }
+  if (error) {
+    return <Container service={service} error={error} />;
+  }
 
-    if (!data) {
-        return (
-            <Container service={service}>
-                <Block label="yourwidget.key1" />
-                <Block label="yourwidget.key2" />
-                <Block label="yourwidget.key3" />
-            </Container>
-        );
-    }
-
+  if (!data) {
     return (
-        <Container service={service}>
-            <Block label="yourwidget.key1" value={t("common.number", { value: data.key1 })} />
-            <Block label="yourwidget.key2" value={t("common.number", { value: data.key2 })} />
-            <Block label="yourwidget.key3" value={t("common.number", { value: data.key3 })} />
-        </Container>
+      <Container service={service}>
+        <Block label="yourwidget.key1" />
+        <Block label="yourwidget.key2" />
+        <Block label="yourwidget.key3" />
+      </Container>
     );
+  }
+
+  return (
+    <Container service={service}>
+      <Block label="yourwidget.key1" value={t("common.number", { value: data.key1 })} />
+      <Block label="yourwidget.key2" value={t("common.number", { value: data.key2 })} />
+      <Block label="yourwidget.key3" value={t("common.number", { value: data.key3 })} />
+    </Container>
+  );
 }
 ```
 
 ## Register the widget
 
-Foyer finds widgets through registries in `src/widgets/`. Register the widget definition in the `src/widgets/widgets.ts` file.
+Foyer finds widgets through registries in `src/widgets/`. Register the widget definition in the `src/widgets/widgets.js` file.
 
-Open the `src/widgets/widgets.ts` file and import the widget definition from your widget's `widget.ts` file. Please keep the alphabetical order.
+Open the `src/widgets/widgets.js` file and import the widget definition from your widget's `widget.js` file. Please keep the alphabetical order.
 
-```ts
+```js
 // ...
-import yourwidget from "@/widgets/yourwidget/widget";
+import yourwidget from "widgets/yourwidget/widget";
 // ...
 ```
 
 Add `yourwidget` to the `widgets` object. Please keep the alphabetical order.
 
-```ts
-const widgets: Record<string, WidgetDefinition> = {
-    // ...
-    yourwidget,
-    // ...
+```js
+const widgets = {
+  // ...
+  yourwidget,
+  // ...
 };
 ```
 
-You also need to add the widget to the `components` object in the `src/widgets/components.ts` file.
+You also need to add the widget to the `components` object in the `src/widgets/components.js` file.
 
-Open the `src/widgets/components.ts` file and add a lazily loaded entry that imports the `Component` from your widget's `component.tsx` file.
+Open the `src/widgets/components.js` file and add a lazily loaded entry that imports the `Component` from your widget's `component.jsx` file.
 
 Please keep the alphabetical order.
 
-```ts
-const components: Record<string, ComponentType<WidgetProps>> = {
-    // ...
-    yourwidget: dynamic(() => import("@/widgets/yourwidget/component")),
-    // ...
+```js
+const components = {
+  // ...
+  yourwidget: dynamic(() => import("widgets/yourwidget/component")),
+  // ...
 };
 ```
 
@@ -314,7 +293,7 @@ This widget only needs `url`, which stays on the server. If your component reads
 
 ## Write the tests
 
-Add `widget.test.ts` and `component.test.tsx` next to the widget, and `proxy.test.ts` if it has a custom proxy. [What tests to include](/widgets/authoring/getting-started/#what-tests-to-include) lists what each one covers, and `src/widgets/adguard/` has a complete set to copy.
+Add `widget.test.js` and `component.test.jsx` next to the widget, and `proxy.test.js` if it has a custom proxy. [What tests to include](/widgets/authoring/getting-started/#what-tests-to-include) lists what each one covers, and `src/widgets/adguard/` has a complete set to copy.
 
 ## Document the widget
 
@@ -344,12 +323,12 @@ State which credentials or API permissions the widget needs. Then add it to the 
 
 A new service widget touches these files:
 
-- `src/widgets/yourwidget/types.ts`, `widget.ts`, `component.tsx`, and `proxy.ts` only when no built-in handler fits
-- `src/widgets/yourwidget/widget.test.ts`, `component.test.tsx`, and `proxy.test.ts` for a custom proxy
-- `src/widgets/widgets.ts` and `src/widgets/components.ts`
-- `src/utils/config/service-helpers.ts`, when the component reads its own options
-- `src/utils/proxy/handlers/credentialed.ts`, when the API key goes in a header other than `X-API-Key` (see the [Proxies Guide](/widgets/authoring/proxies/#credentialedproxyhandler))
+- `src/widgets/yourwidget/widget.js`, `component.jsx`, and `proxy.js` only when no built-in handler fits
+- `src/widgets/yourwidget/widget.test.js`, `component.test.jsx`, and `proxy.test.js` for a custom proxy
+- `src/widgets/widgets.js` and `src/widgets/components.js`
+- `src/utils/config/service-helpers.js`, when the component reads its own options
+- `src/utils/proxy/handlers/credentialed.js`, when the API key goes in a header other than `X-API-Key` (see the [Proxies Guide](/widgets/authoring/proxies/#credentialedproxyhandler))
 - `public/locales/en/common.json`
 - `docs/src/content/docs/widgets/services/yourwidget.md` and `docs/src/content/docs/widgets/services/index.md`
 
-Before opening a pull request, run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm format`.
+Before opening a pull request, run `pnpm lint`, `pnpm test` and `pnpm format`.

@@ -3,7 +3,7 @@ title: Source Installation
 description: Install and run foyer from source
 ---
 
-Foyer needs Node.js 22.18 or later (on the 23 line, 23.6 or later), which runs the repository's own TypeScript scripts directly.
+The Docker image runs Node.js 24; use that version or a later one.
 
 First, clone the repository:
 
@@ -24,7 +24,7 @@ pnpm install
 pnpm build
 ```
 
-Create the config file, `foyer.config.jsonc.njk` in the repository folder, before starting the server. Without it the dashboard shows an error in place of your services. See [Configuration](/configs/) for what goes in it, or set `FOYER_CONFIG_FILE` to keep it elsewhere.
+Create the config file, `foyer.config.jsonc.njk` in the repository folder, before starting the server; `src/skeleton/` has a starter to copy. Without it the dashboard shows an error in place of your services. See [Configuration](/configs/) for what goes in it, or set `FOYER_CONFIG_FILE` to keep it elsewhere.
 
 Finally, run the server:
 

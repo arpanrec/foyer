@@ -12,25 +12,24 @@ All text and numerical content in widgets should be translated and localized. En
 Foyer uses the [next-i18next](https://github.com/i18next/next-i18next) library to handle translations. Components import `useTranslation` from `next-i18next/pages`. The library provides a set of hooks and utilities to help you localize your widgets, and Foyer has extended it to support additional features.
 
 <Tabs>
-<TabItem label="component.tsx">
+<TabItem label="component.jsx">
 
-```tsx
+```jsx
 import { useTranslation } from "next-i18next/pages";
 
-import Block from "@/components/services/widget/block";
-import Container from "@/components/services/widget/container";
-import type { WidgetProps } from "@/types/service";
+import Block from "components/services/widget/block";
+import Container from "components/services/widget/container";
 
-export default function Component({ service }: WidgetProps) {
-    const { t } = useTranslation();
+export default function Component({ service }) {
+  const { t } = useTranslation();
 
-    return (
-        <Container service={service}>
-            <Block label="yourwidget.key1" />
-            <Block label="yourwidget.key2" />
-            <Block label="yourwidget.key3" />
-        </Container>
-    );
+  return (
+    <Container service={service}>
+      <Block label="yourwidget.key1" />
+      <Block label="yourwidget.key2" />
+      <Block label="yourwidget.key3" />
+    </Container>
+  );
 }
 ```
 

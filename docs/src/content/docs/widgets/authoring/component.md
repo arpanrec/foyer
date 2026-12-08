@@ -9,41 +9,39 @@ Foyer widgets are built using React components. These components are responsible
 
 Here is an example of a basic widget component:
 
-```tsx
+```jsx
 import { useTranslation } from "next-i18next/pages";
 
-import Block from "@/components/services/widget/block";
-import Container from "@/components/services/widget/container";
-import type { WidgetProps } from "@/types/service";
-import useWidgetAPI from "@/utils/proxy/use-widget-api";
-import type { YourWidgetInfo } from "@/widgets/yourwidget/types";
+import Block from "components/services/widget/block";
+import Container from "components/services/widget/container";
+import useWidgetAPI from "utils/proxy/use-widget-api";
 
-export default function Component({ service }: WidgetProps) {
-    const { t } = useTranslation();
-    const { widget } = service;
-    const { data, error } = useWidgetAPI<YourWidgetInfo>(widget, "info");
+export default function Component({ service }) {
+  const { t } = useTranslation();
+  const { widget } = service;
+  const { data, error } = useWidgetAPI(widget, "info");
 
-    if (error) {
-        return <Container service={service} error={error} />;
-    }
+  if (error) {
+    return <Container service={service} error={error} />;
+  }
 
-    if (!data) {
-        return (
-            <Container service={service}>
-                <Block label="yourwidget.key1" />
-                <Block label="yourwidget.key2" />
-                <Block label="yourwidget.key3" />
-            </Container>
-        );
-    }
-
+  if (!data) {
     return (
-        <Container service={service}>
-            <Block label="yourwidget.key1" value={t("common.number", { value: data.key1 })} />
-            <Block label="yourwidget.key2" value={t("common.number", { value: data.key2 })} />
-            <Block label="yourwidget.key3" value={t("common.number", { value: data.key3 })} />
-        </Container>
+      <Container service={service}>
+        <Block label="yourwidget.key1" />
+        <Block label="yourwidget.key2" />
+        <Block label="yourwidget.key3" />
+      </Container>
     );
+  }
+
+  return (
+    <Container service={service}>
+      <Block label="yourwidget.key1" value={t("common.number", { value: data.key1 })} />
+      <Block label="yourwidget.key2" value={t("common.number", { value: data.key2 })} />
+      <Block label="yourwidget.key3" value={t("common.number", { value: data.key3 })} />
+    </Container>
+  );
 }
 ```
 
@@ -59,13 +57,13 @@ This hook is used to translate text and numerical content in widgets. Foyer prov
 
 **`useWidgetAPI`**
 
-This hook is used to fetch data from the API. The type argument (`YourWidgetInfo` above) describes the response body and is declared in the widget's `types.ts`. We cover this hook in more detail in the [API Guide](/widgets/authoring/api/).
+This hook is used to fetch data from the API. We cover this hook in more detail in the [API Guide](/widgets/authoring/api/).
 
 #### Props
 
 `WidgetProps` types the `service` prop. A widget that reads its own options from `service.widget` passes an options type, for example `WidgetProps<YourWidgetOptions>`. Every property of an options type is optional, because users can leave any of them out.
 
-The browser only receives the widget options that `cleanServiceGroups` in `src/utils/config/service-helpers.ts` copies. Add each option your component reads to that whitelist: put the key in the destructuring list under a `// yourwidget` comment, and copy it onto `widget` in an `if (type === "yourwidget")` block further down. Never add credentials such as `key`, `username` or `password`, or any other value that grants access, such as a token or a check ID that doubles as a ping key. Options that only the proxy handler reads need no entry, because the server loads the full configuration itself. When the component only needs to know whether such an option is set, copy a boolean instead of the value, as the `healthchecks` widget does with `hasUuid`.
+The browser only receives the widget options that `cleanServiceGroups` in `src/utils/config/service-helpers.js` copies. Add each option your component reads to that whitelist: put the key in the destructuring list under a `// yourwidget` comment, and copy it onto `widget` in an `if (type === "yourwidget")` block further down. Never add credentials such as `key`, `username` or `password`, or any other value that grants access, such as a token or a check ID that doubles as a ping key. Options that only the proxy handler reads need no entry, because the server loads the full configuration itself. When the component only needs to know whether such an option is set, copy a boolean instead of the value, as the `healthchecks` widget does with `hasUuid`.
 
 #### Components
 
@@ -77,7 +75,7 @@ Foyer provides a set of components to help you build your widget UI. These compo
 
 This component is a wrapper for the widget. It provides a consistent layout for all widgets.
 
-```tsx
+```jsx
 <Container service={service}></Container>
 ```
 
@@ -85,7 +83,7 @@ This component is a wrapper for the widget. It provides a consistent layout for 
 
 If there is an error fetching data from the API, the `error` prop can be passed to the `Container` component. It also takes a translated message, for example when a required option is missing. Nothing is shown when the user set `hideErrors`.
 
-```tsx
+```jsx
 <Container service={service} error={error}></Container>
 ```
 
@@ -93,14 +91,14 @@ If there is an error fetching data from the API, the `error` prop can be passed 
 
 When the API offers more values than a widget should show, list the defaults and wrap the service with `withWidgetFields`, which applies them when the user sets no `fields` and caps the list at its `maxFields` limit:
 
-```tsx
-import withWidgetFields from "@/utils/widget-fields";
+```jsx
+import withWidgetFields from "utils/widget-fields";
 
 const DEFAULT_FIELDS = ["key1", "key2", "key3", "key4"];
 
-export default function Component({ service: configuredService }: WidgetProps) {
-    const service = withWidgetFields(configuredService, DEFAULT_FIELDS);
-    // ...
+export default function Component({ service: configuredService }) {
+  const service = withWidgetFields(configuredService, DEFAULT_FIELDS);
+  // ...
 }
 ```
 
@@ -108,7 +106,7 @@ export default function Component({ service: configuredService }: WidgetProps) {
 
 This component is used to display a key-value pair. It takes a label and value as props.
 
-```tsx
+```jsx
 <Block label="yourwidget.key1" value={t("common.number", { value: data.key1 })} />
 ```
 
@@ -116,11 +114,11 @@ The `label` prop is used to look up the translation key in the translation files
 
 If there is no data available, the `Block` component can be used to display a placeholder layout. A block without a `value` renders as a loading skeleton, so render the same blocks, in the same order, while loading and after.
 
-```tsx
+```jsx
 <Container service={service}>
-    <Block label="yourwidget.key1" />
-    <Block label="yourwidget.key2" />
-    <Block label="yourwidget.key3" />
+  <Block label="yourwidget.key1" />
+  <Block label="yourwidget.key2" />
+  <Block label="yourwidget.key3" />
 </Container>
 ```
 

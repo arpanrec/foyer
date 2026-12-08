@@ -17,4 +17,4 @@ hero:
 
 <img src="/assets/foyer_demo_clip.webp" alt="The Foyer dashboard with service groups, widgets and bookmarks" />
 
-[Foyer](https://foyer.arpanrec.com) is a TypeScript fork of [Homepage](https://gethomepage.dev).
+[Foyer](https://foyer.arpanrec.com) is a fork of [Homepage](https://gethomepage.dev).

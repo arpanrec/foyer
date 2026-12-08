@@ -23,7 +23,7 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) to start.
 
-This is a [Next.js](https://nextjs.org/) application written in TypeScript, see their documentation for more information.
+This is a [Next.js](https://nextjs.org/) application written in JavaScript, see their documentation for more information.
 
 ## Code Linting
 
@@ -32,14 +32,6 @@ Once dependencies have been installed you can lint your code with
 ```bash
 pnpm lint
 ```
-
-and check types with
-
-```bash
-pnpm typecheck
-```
-
-`pnpm build` runs the same type check, so a type error fails the build.
 
 Format your changes with
 
@@ -67,7 +59,7 @@ Run only one widget's tests, or one test by name:
 
 ```bash
 pnpm exec vitest run src/widgets/<widget>
-pnpm exec vitest run src/widgets/<widget>/component.test.tsx -t "renders placeholders"
+pnpm exec vitest run src/widgets/<widget>/component.test.jsx -t "renders placeholders"
 ```
 
 Tests run in Node by default. A component test starts with `// @vitest-environment jsdom`. The shared setup mocks `next-i18next/pages`, so `t()` returns the key for labels and the plain value for the `common.*` number and date formats. Assert on `"yourwidget.key1"` and `"123"`, not on translated text.
@@ -75,25 +67,25 @@ Tests run in Node by default. A component test starts with `// @vitest-environme
 Helpers in `src/test-utils/`:
 
 - `renderWithProviders(ui, { settings })` renders a component inside the settings context that `Container` needs.
-- `expectWidgetConfigShape(widget)` checks a `widget.ts` definition.
+- `expectWidgetConfigShape(widget)` checks a `widget.js` definition.
 - `expectBlockValue(container, label, value)` and `findServiceBlockByLabel(container, label)` find rendered blocks.
 - `createMockRes()` records what an API or proxy handler sends.
 
-`src/widgets/adguard/component.test.tsx` shows the usual component test: it mocks `useWidgetAPI` with `vi.hoisted` and `vi.mock`, then renders the loading, error and data states.
+`src/widgets/adguard/component.test.jsx` shows the usual component test: it mocks `useWidgetAPI` with `vi.hoisted` and `vi.mock`, then renders the loading, error and data states.
 
 ### What tests to include
 
-- New or updated widgets should generally include a component test near the widget component (for example `src/widgets/<widget>/component.test.tsx`) that covers realistic behavior: loading/placeholder state, error state, and a representative "happy path" render.
-- If you add or change a widget definition file (`src/widgets/<widget>/widget.ts`), add/update its corresponding unit test (`src/widgets/<widget>/widget.test.ts`) to cover the config/mapping behavior.
-- If your widget requires a custom proxy (`src/widgets/<widget>/proxy.ts`), add a proxy unit test (`src/widgets/<widget>/proxy.test.ts`) that validates:
+- New or updated widgets should generally include a component test near the widget component (for example `src/widgets/<widget>/component.test.jsx`) that covers realistic behavior: loading/placeholder state, error state, and a representative "happy path" render.
+- If you add or change a widget definition file (`src/widgets/<widget>/widget.js`), add/update its corresponding unit test (`src/widgets/<widget>/widget.test.js`) to cover the config/mapping behavior.
+- If your widget requires a custom proxy (`src/widgets/<widget>/proxy.js`), add a proxy unit test (`src/widgets/<widget>/proxy.test.js`) that validates:
     - request construction (URL, query params, headers/auth)
     - response mapping (what the widget consumes)
     - error pathways (upstream error, unexpected payloads)
-- Tests sit next to the file they test, including under `src/app/**`. Only `page`, `layout` and `route` files there become routes, so tests are never served. An API endpoint's test is `src/app/api/<path>/handler.test.ts`.
+- Tests sit next to the file they test, except for pages and API endpoints: every file under `src/pages/` becomes a route, so their tests live under `src/__tests__/pages/`. The test of `src/pages/api/<path>.js` is `src/__tests__/pages/api/<path>.test.js`.
 
 ## Formatting and secret scanning
 
-Run `pnpm format` before you commit. It formats the source with oxfmt, and `pnpm format:check`, which CI runs, fails on any file it would change.
+Run `pnpm format` before you commit. It formats the source with Prettier, and `pnpm format:check`, which CI runs, fails on any file it would change.
 
 The Git [pre-commit hook](https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks) in `.git-hooks/pre-commit` scans the staged changes, then the whole git history, for secrets with [Betterleaks](https://github.com/betterleaks/betterleaks) and the rules in `.betterleaks.toml`, and rejects the commit when it finds one. Install Betterleaks, then turn the hook on once per clone:
 
@@ -121,7 +113,7 @@ To ensure cohesiveness of various widgets, the following should be used as a gui
 - Note that we reserve the right to decline widgets for projects that are very young (eg < ~1y) or those with a small reach (eg low GitHub stars). Again, this is in an effort to keep overall widget maintenance under control.
 - Widgets should be only one row of blocks
 - Widgets should be no more than 4 blocks wide and generally conform to the styling / design choices of other widgets
-- Use `withWidgetFields(service, defaultFields)` from `@/utils/widget-fields` to apply default fields and cap configured fields without mutating the service. The helper limits widgets to its `maxFields` argument.
+- Use `withWidgetFields(service, defaultFields)` from `utils/widget-fields` to apply default fields and cap configured fields without mutating the service. The helper limits widgets to its `maxFields` argument.
 - Minimize the number of API calls
 - Avoid the use of custom proxy unless absolutely necessary
 - Widgets should be 'read-only', as in they should not make write changes using the relevant tool's API. Foyer widgets are designed to surface information, not to be a (usually worse) replacement for the tool itself.

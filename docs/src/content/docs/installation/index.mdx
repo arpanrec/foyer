@@ -5,7 +5,7 @@ description: Docs intro
 
 import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-You have a few options for deploying foyer, depending on your needs. We offer docker images for a majority of platforms. If Docker is not your thing, you can install foyer from npm and run it with the `foyer` command, or build and run it from source.
+You have a few options for deploying foyer, depending on your needs. We offer docker images for a majority of platforms. If Docker is not your thing, you can build and run it from source.
 
 :::note
 Please note that when using features such as widgets, Foyer can access personal information (for example from your home automation system). Foyer includes a simple authentication gate with a password or OIDC, described in Security & Authentication below. We still recommend foyer be deployed behind a reverse proxy including authentication, SSL etc, and / or behind a VPN.
@@ -14,7 +14,6 @@ Please note that when using features such as widgets, Foyer can access personal 
 <CardGrid>
     <LinkCard title="Install on Docker" href="/installation/docker/" />
     <LinkCard title="Install on Kubernetes" href="/installation/kubernetes/" />
-    <LinkCard title="Install from npm" href="/installation/npm/" />
     <LinkCard title="Build from source" href="/installation/source/" />
 </CardGrid>
 
@@ -22,7 +21,7 @@ Please note that when using features such as widgets, Foyer can access personal 
 
 Foyer only answers requests whose Host header is on its allowlist. To reach foyer through any other host, including `localhost` on a port other than `PORT`, add that host to the <code>FOYER_ALLOWED_HOSTS</code> environment variable. The setting helps prevent certain kinds of attacks when retrieving data from the foyer API proxy.
 
-The value is a comma-separated list of allowed hosts (sometimes with the port) that can host your foyer install. See the [docker](/installation/docker/), [npm](/installation/npm/) and [source](/installation/source/) installation pages for more information about where / how to set the variable.
+The value is a comma-separated list of allowed hosts (sometimes with the port) that can host your foyer install. See the [docker](/installation/docker/) and [source](/installation/source/) installation pages for more information about where / how to set the variable.
 
 `localhost:3000`, `127.0.0.1:3000` and `[::1]:3000` are always included (the port follows `PORT`), but you can add a domain or IP address to this list to allow that host such as `FOYER_ALLOWED_HOSTS=foyer.arpanrec.com,192.168.1.2:1234`, etc.
 
@@ -72,6 +71,6 @@ With auto-login enabled, visit `/auth/signin?autologin=0` to reach the login pag
 Foyer grants access to any identity that the configured OIDC provider authorizes for this client. Configure client assignments, groups, or access policies at the identity provider. Foyer does not apply additional claim-based authorization.
 :::
 
-All app pages and `/api` routes except `/api/healthcheck`, `/api/config/custom.css` and `/api/background` (the image behind the `background` setting, which the sign-in page also shows) will require a signed-in session. `/api/mcp` also accepts its own bearer token, see [Model Context Protocol](/configs/mcp/). Static assets remain public.
+All app pages and `/api` routes except `/api/healthcheck`, `/api/config/custom.css` and `/api/background` (the image behind the `background` setting, which the sign-in page also shows) will require a signed-in session. Static assets remain public.
 
 Configure your OIDC provider with a callback URI like `https://foyer.example.com/api/auth/callback/foyer-oidc`.

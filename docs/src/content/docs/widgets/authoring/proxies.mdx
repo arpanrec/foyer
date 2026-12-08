@@ -131,12 +131,12 @@ Foyer comes with a few built-in proxy handlers that can be used to fetch data fr
 
 A proxy handler that makes requests to the specified API endpoint without authentication, or with HTTP Basic authentication when the widget configuration has a `username` and `password`. It also sends the widget's `headers`, `method` and `requestBody` options.
 
-```ts
-import genericProxyHandler from "@/utils/proxy/handlers/generic";
+```js
+import genericProxyHandler from "utils/proxy/handlers/generic";
 
 const widgetExample = {
-    api: "{url}/api/{endpoint}",
-    proxyHandler: genericProxyHandler,
+  api: "{url}/api/{endpoint}",
+  proxyHandler: genericProxyHandler,
 };
 ```
 
@@ -145,12 +145,12 @@ You can also pass API keys from the widget configuration to the proxy handler, f
 <Tabs>
 <TabItem label="widget.ts">
 
-```ts
-import genericProxyHandler from "@/utils/proxy/handlers/generic";
+```js
+import genericProxyHandler from "utils/proxy/handlers/generic";
 
 const widgetExample = {
-    api: "{url}/api/{endpoint}?key={key}",
-    proxyHandler: genericProxyHandler,
+  api: "{url}/api/{endpoint}?key={key}",
+  proxyHandler: genericProxyHandler,
 };
 ```
 
@@ -184,17 +184,17 @@ const widgetExample = {
 
 A proxy handler that makes authenticated requests by setting request headers. Credentials are pulled from the widgets configuration.
 
-By default the key is passed as an `X-API-Key` header. Other schemes, such as `Authorization: Bearer <key>`, are chosen by widget type in `src/utils/proxy/handlers/credentialed.ts`. If your API expects one of them, add your widget type to the matching list there and cover it in `credentialed.test.ts`. For a scheme the handler does not have, add a case or create a new proxy handler. This handler sends no request body.
+By default the key is passed as an `X-API-Key` header. Other schemes, such as `Authorization: Bearer <key>`, are chosen by widget type in `src/utils/proxy/handlers/credentialed.js`. If your API expects one of them, add your widget type to the matching list there and cover it in `credentialed.test.js`. For a scheme the handler does not have, add a case or create a new proxy handler. This handler sends no request body.
 
 <Tabs>
 <TabItem label="widget.ts">
 
-```ts
-import credentialedProxyHandler from "@/utils/proxy/handlers/credentialed";
+```js
+import credentialedProxyHandler from "utils/proxy/handlers/credentialed";
 
 const widgetExample = {
-    api: "{url}/api/{endpoint}?key={key}",
-    proxyHandler: credentialedProxyHandler,
+  api: "{url}/api/{endpoint}?key={key}",
+  proxyHandler: credentialedProxyHandler,
 };
 ```
 
@@ -230,40 +230,37 @@ A proxy handler that makes authenticated JSON-RPC requests to the specified API 
 The mapping's `endpoint` is the JSON-RPC method to call, and the mapping's own `params` is sent as the call's parameters; `useWidgetAPI`'s `params` argument has no effect on this handler.
 
 <Tabs>
-<TabItem label="component.tsx">
+<TabItem label="component.jsx">
 
-```tsx
-import type { WidgetProps } from "@/types/service";
-import useWidgetAPI from "@/utils/proxy/use-widget-api";
-import type { TriggerResponse } from "@/widgets/yourwidget/types";
+```jsx
+import useWidgetAPI from "utils/proxy/use-widget-api";
 
-export default function Component({ service }: WidgetProps) {
-    const { widget } = service;
+export default function Component({ service }) {
+  const { widget } = service;
 
-    const { data, error } = useWidgetAPI<TriggerResponse>(widget, "trigger");
+  const { data, error } = useWidgetAPI(widget, "trigger");
 }
 ```
 
 </TabItem>
 <TabItem label="widget.ts">
 
-```ts
-import type { WidgetDefinition } from "@/types/widget-definition";
-import jsonrpcProxyHandler from "@/utils/proxy/handlers/jsonrpc";
+```js
+import jsonrpcProxyHandler from "utils/proxy/handlers/jsonrpc";
 
 const widgetExample = {
-    api: "{url}/api/jsonrpc",
-    proxyHandler: jsonrpcProxyHandler,
+  api: "{url}/api/jsonrpc",
+  proxyHandler: jsonrpcProxyHandler,
 
-    mappings: {
-        total: { endpoint: "total" },
-        average: { endpoint: "average" },
-        trigger: {
-            endpoint: "trigger.get",
-            params: { triggerids: "14062", output: "extend", selectFunctions: "extend" },
-        },
+  mappings: {
+    total: { endpoint: "total" },
+    average: { endpoint: "average" },
+    trigger: {
+      endpoint: "trigger.get",
+      params: { triggerids: "14062", output: "extend", selectFunctions: "extend" },
     },
-} satisfies WidgetDefinition;
+  },
+};
 ```
 
 </TabItem>
@@ -320,20 +317,20 @@ A proxy handler that makes authenticated requests to the specified Synology API 
 <Tabs>
 <TabItem label="widget.ts">
 
-```ts
-import synologyProxyHandler from "@/utils/proxy/handlers/synology";
+```js
+import synologyProxyHandler from "utils/proxy/handlers/synology";
 
 const widgetExample = {
-    api: "{url}/webapi/{cgiPath}?api={apiName}&version={maxVersion}&method={apiMethod}",
-    proxyHandler: synologyProxyHandler,
+  api: "{url}/webapi/{cgiPath}?api={apiName}&version={maxVersion}&method={apiMethod}",
+  proxyHandler: synologyProxyHandler,
 
-    mappings: {
-        system_storage: {
-            apiName: "SYNO.Core.System",
-            apiMethod: 'info&type="storage"',
-            endpoint: "system_storage",
-        },
+  mappings: {
+    system_storage: {
+      apiName: "SYNO.Core.System",
+      apiMethod: 'info&type="storage"',
+      endpoint: "system_storage",
     },
+  },
 };
 ```
 
@@ -366,7 +363,7 @@ const widgetExample = {
 
 ## Creating a Custom Proxy Handler
 
-You can create your own proxy handler to fetch data from an API. A proxy handler is an async function in `src/widgets/<widget>/proxy.ts`, set as the `proxyHandler` of the widget's metadata.
+You can create your own proxy handler to fetch data from an API. A proxy handler is an async function in `src/widgets/<widget>/proxy.js`, set as the `proxyHandler` of the widget's metadata.
 
 The proxy handler function takes these arguments:
 
@@ -378,44 +375,42 @@ The browser never sends the widget's credentials or URL. The handler loads them 
 
 Here is an example of a simple proxy handler that fetches data from an API and passes it to the widget:
 
-```ts
-import type { ApiRequest, ApiResponse } from "@/types/api";
-import type { WidgetMapFn } from "@/types/widget-definition";
-import getServiceWidget from "@/utils/config/service-helpers";
-import createLogger from "@/utils/logger";
-import { asJson, formatApiCall, sanitizeErrorURL } from "@/utils/proxy/api-helpers";
-import { httpProxy } from "@/utils/proxy/http";
-import widgets from "@/widgets/widgets";
+```js
+import getServiceWidget from "utils/config/service-helpers";
+import createLogger from "utils/logger";
+import { asJson, formatApiCall, sanitizeErrorURL } from "utils/proxy/api-helpers";
+import { httpProxy } from "utils/proxy/http";
+import widgets from "widgets/widgets";
 
 const logger = createLogger("customProxyHandler");
 
-export default async function customProxyHandler(req: ApiRequest, res: ApiResponse, map?: WidgetMapFn) {
-    const { group, service, endpoint, index } = req.query;
+export default async function customProxyHandler(req, res, map) {
+  const { group, service, endpoint, index } = req.query;
 
-    if (typeof group !== "string" || typeof service !== "string") {
-        return res.status(400).json({ error: "Invalid proxy service type" });
-    }
+  if (typeof group !== "string" || typeof service !== "string") {
+    return res.status(400).json({ error: "Invalid proxy service type" });
+  }
 
-    const widget = await getServiceWidget(group, service, index);
-    if (!widget || !widgets[widget.type]?.api) {
-        return res.status(403).json({ error: "Service does not support API calls" });
-    }
+  const widget = await getServiceWidget(group, service, index);
+  if (!widget || !widgets[widget.type]?.api) {
+    return res.status(403).json({ error: "Service does not support API calls" });
+  }
 
-    const url = formatApiCall(widgets[widget.type]?.api, { endpoint, ...widget });
-    const [status, , data, headers] = await httpProxy(url);
+  const url = formatApiCall(widgets[widget.type]?.api, { endpoint, ...widget });
+  const [status, , data, headers] = await httpProxy(url);
 
-    if (status !== 200) {
-        logger.debug("HTTP %d from %s", status, sanitizeErrorURL(url));
-        return res
-            .status(status)
-            .json({ error: { message: "HTTP Error", url: sanitizeErrorURL(url), data: asJson(data) } });
-    }
+  if (status !== 200) {
+    logger.debug("HTTP %d from %s", status, sanitizeErrorURL(url));
+    return res
+      .status(status)
+      .json({ error: { message: "HTTP Error", url: sanitizeErrorURL(url), data: asJson(data) } });
+  }
 
-    return res.status(200).json(map ? map(data, headers) : asJson(data));
+  return res.status(200).json(map ? map(data, headers) : asJson(data));
 }
 ```
 
-Proxy handlers are a complex topic and require a good understanding of TypeScript and the Foyer codebase. If you are new to Foyer, we recommend using the built-in proxy handlers. `src/widgets/npm/proxy.ts` is a complete example that logs in and caches a token.
+Proxy handlers are a complex topic and require a good understanding of JavaScript and the Foyer codebase. If you are new to Foyer, we recommend using the built-in proxy handlers. `src/widgets/npm/proxy.js` is a complete example that logs in and caches a token.
 
 ## Testing proxy handlers
 
@@ -429,5 +424,5 @@ When you add a new proxy handler or custom widget proxy, include tests that focu
 
 Test locations:
 
-- Shared handlers live in `src/utils/proxy/handlers/*.ts` with tests alongside them (for example `src/utils/proxy/handlers/generic.test.ts`).
-- Widget-specific proxies live in `src/widgets/<widget>/proxy.ts` with tests in `src/widgets/<widget>/proxy.test.ts`.
+- Shared handlers live in `src/utils/proxy/handlers/*.js` with tests alongside them (for example `src/utils/proxy/handlers/generic.test.js`).
+- Widget-specific proxies live in `src/widgets/<widget>/proxy.js` with tests in `src/widgets/<widget>/proxy.test.js`.

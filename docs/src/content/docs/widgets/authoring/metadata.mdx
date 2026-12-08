@@ -5,7 +5,7 @@ description: Explore all the metadata properties that can be used to configure a
 
 import { TabItem, Tabs } from "@astrojs/starlight/components";
 
-Here, we will go over how to create and configure Foyer widget metadata. Metadata is a TypeScript object that contains information about the widget, such as the API endpoint, proxy handler, and mappings. This metadata is used by Foyer to fetch data from the API and pass it to the widget.
+Here, we will go over how to create and configure Foyer widget metadata. Metadata is a JavaScript object that contains information about the widget, such as the API endpoint, proxy handler, and mappings. This metadata is used by Foyer to fetch data from the API and pass it to the widget.
 
 ## Widgets Configuration
 
@@ -14,59 +14,54 @@ Here are some examples of how to configure a widget's metadata object.
 <Tabs>
 <TabItem label="Basic Example">
 
-```ts
-import type { WidgetDefinition } from "@/types/widget-definition";
-import genericProxyHandler from "@/utils/proxy/handlers/generic";
+```js
+import genericProxyHandler from "utils/proxy/handlers/generic";
 
 const widgetExample = {
-    api: "{url}/api/{endpoint}",
-    proxyHandler: genericProxyHandler,
+  api: "{url}/api/{endpoint}",
+  proxyHandler: genericProxyHandler,
 
-    mappings: {
-        stats: { endpoint: "stats" },
-    },
-} satisfies WidgetDefinition;
+  mappings: {
+    stats: { endpoint: "stats" },
+  },
+};
 ```
 
 </TabItem>
 <TabItem label="Advanced Example">
 
-```ts
-import type { WidgetDefinition } from "@/types/widget-definition";
-import { asJson, jsonArrayFilter } from "@/utils/proxy/api-helpers";
-import credentialedProxyHandler from "@/utils/proxy/handlers/credentialed";
-import type { Notice } from "@/widgets/yourwidget/types";
+```js
+import { asJson, jsonArrayFilter } from "utils/proxy/api-helpers";
+import credentialedProxyHandler from "utils/proxy/handlers/credentialed";
 
 const widgetExample = {
-    api: "{url}/api/{endpoint}",
-    proxyHandler: credentialedProxyHandler,
+  api: "{url}/api/{endpoint}",
+  proxyHandler: credentialedProxyHandler,
 
-    mappings: {
-        stats: {
-            endpoint: "stats",
-            validate: ["total", "average"],
-            params: ["start", "end"],
-        },
-        notices: {
-            endpoint: "notices",
-            map: (data: unknown) => ({
-                total: asJson<Notice[]>(data).length,
-            }),
-        },
-        warnings: {
-            endpoint: "notices",
-            map: (data: unknown) => ({
-                total: jsonArrayFilter<Notice>(data, (alert) => alert.type === "warning").length,
-            }),
-        },
+  mappings: {
+    stats: {
+      endpoint: "stats",
+      validate: ["total", "average"],
+      params: ["start", "end"],
     },
-} satisfies WidgetDefinition;
+    notices: {
+      endpoint: "notices",
+      map: (data) => ({
+        total: asJson(data).length,
+      }),
+    },
+    warnings: {
+      endpoint: "notices",
+      map: (data) => ({
+        total: jsonArrayFilter(data, (alert) => alert.type === "warning").length,
+      }),
+    },
+  },
+};
 ```
 
 </TabItem>
 </Tabs>
-
-`satisfies WidgetDefinition` checks the metadata against the `WidgetDefinition` type. The response types, such as `Notice` above, live in the widget's `types.ts`.
 
 A widget's metadata is quite powerful and can be configured in many different ways.
 
@@ -76,9 +71,9 @@ A widget's metadata is quite powerful and can be configured in many different wa
 
 The `api` property is a string that represents the URL of the API endpoint that the widget will use to fetch data. The URL can contain placeholders that will be replaced with actual values at runtime. For example, the `{url}` placeholder will be replaced with the URL of the configured widget, and the `{endpoint}` placeholder will be replaced with the value of the `endpoint` property in the `mappings` object.
 
-```ts
+```js
 const widgetExample = {
-    api: "{url}/api/{endpoint}",
+  api: "{url}/api/{endpoint}",
 };
 ```
 
@@ -93,10 +88,10 @@ Here is an example of the generic proxy handler that makes unauthenticated reque
 <Tabs>
 <TabItem label="widget.ts">
 
-```ts
+```js
 const widgetExample = {
-    api: "{url}/api/{endpoint}",
-    proxyHandler: genericProxyHandler,
+  api: "{url}/api/{endpoint}",
+  proxyHandler: genericProxyHandler,
 };
 ```
 
@@ -135,27 +130,26 @@ The `mappings` property is an object that contains information about the API end
 The `mappings` or `allowedEndpoints` property is required for the widget to fetch data from more than a static URL. Foyer uses a whitelist approach to ensure that widgets only access allowed endpoints.
 :::
 
-```ts
-import { asJson } from "@/utils/proxy/api-helpers";
-import type { Notice } from "@/widgets/yourwidget/types";
+```js
+import { asJson } from "utils/proxy/api-helpers";
 
 const widgetExample = {
-    api: "{url}/api/{endpoint}",
-    mappings: {
-        // `/api/stats?start=...&end=...`
-        stats: {
-            endpoint: "stats",
-            validate: ["total", "average"],
-            params: ["start", "end"],
-        },
-        // `/api/notices`
-        notices: {
-            endpoint: "notices",
-            map: (data: unknown) => ({
-                total: asJson<Notice[]>(data).length,
-            }),
-        },
+  api: "{url}/api/{endpoint}",
+  mappings: {
+    // `/api/stats?start=...&end=...`
+    stats: {
+      endpoint: "stats",
+      validate: ["total", "average"],
+      params: ["start", "end"],
     },
+    // `/api/notices`
+    notices: {
+      endpoint: "notices",
+      map: (data) => ({
+        total: asJson(data).length,
+      }),
+    },
+  },
 };
 ```
 
@@ -163,15 +157,15 @@ const widgetExample = {
 
 The `endpoint` property is a string that represents the name of the API endpoint that the widget will use to fetch data. This value will be used to replace the `{endpoint}` placeholder in the `api` property.
 
-```ts
+```js
 const widgetExample = {
-    api: "{url}/api/{endpoint}",
-    mappings: {
-        // `/api/stats`
-        stats: {
-            endpoint: "stats",
-        },
+  api: "{url}/api/{endpoint}",
+  mappings: {
+    // `/api/stats`
+    stats: {
+      endpoint: "stats",
     },
+  },
 };
 ```
 
@@ -179,16 +173,16 @@ const widgetExample = {
 
 The `validate` property is an array of keys that the API response must contain. The built-in proxy handlers check them before running `map`. When a key is missing, or the body is not valid JSON, the proxy answers with an "Invalid data" error, which the widget shows as an API error.
 
-```ts
+```js
 const widgetExample = {
-    api: "{url}/api/{endpoint}",
-    mappings: {
-        // `/api/stats`
-        stats: {
-            endpoint: "stats",
-            validate: ["total", "average"],
-        },
+  api: "{url}/api/{endpoint}",
+  mappings: {
+    // `/api/stats`
+    stats: {
+      endpoint: "stats",
+      validate: ["total", "average"],
     },
+  },
 };
 ```
 
@@ -205,26 +199,26 @@ The `params` property is an array of strings that represent the keys that should
 <Tabs>
 <TabItem label="widget.ts">
 
-```ts
+```js
 const widgetExample = {
-    api: "{url}/api/{endpoint}",
-    mappings: {
-        // `/api/stats?start=...&end=...`
-        stats: {
-            endpoint: "stats",
-            params: ["start", "end"],
-        },
+  api: "{url}/api/{endpoint}",
+  mappings: {
+    // `/api/stats?start=...&end=...`
+    stats: {
+      endpoint: "stats",
+      params: ["start", "end"],
     },
+  },
 };
 ```
 
 </TabItem>
-<TabItem label="component.tsx">
+<TabItem label="component.jsx">
 
-```ts
+```js
 const { data: statsData, error: statsError } = useWidgetAPI(widget, "stats", {
-    start: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-    end: new Date(),
+  start: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+  end: new Date(),
 });
 ```
 
@@ -237,62 +231,61 @@ This configuration will pass the `start` and `end` keys as parameters to the API
 
 The `optionalParams` property is an array of strings like `params`, but a key is only passed to the API endpoint when the component supplies a value for it.
 
-```ts
+```js
 const widgetExample = {
-    api: "{url}/api/{endpoint}",
-    mappings: {
-        // `/api/items` or `/api/items?status=...`
-        items: {
-            endpoint: "items",
-            optionalParams: ["status"],
-        },
+  api: "{url}/api/{endpoint}",
+  mappings: {
+    // `/api/items` or `/api/items?status=...`
+    items: {
+      endpoint: "items",
+      optionalParams: ["status"],
     },
+  },
 };
 ```
 
 #### `segments`
 
-The `segments` property is an array of names that fill `{name}` placeholders in the `endpoint`. `useWidgetAPI` does not send segments, so a component that needs them builds the request itself. It adds a `segments` query parameter holding a JSON object of the values, as `src/widgets/emby/component.tsx` does for its pause and unpause calls. Foyer URL-encodes each value. A value that is empty or contains `%`, `/`, `\` or `..` is rejected, and so is a request whose segment names differ from this list.
+The `segments` property is an array of names that fill `{name}` placeholders in the `endpoint`. `useWidgetAPI` does not send segments, so a component that needs them builds the request itself. It adds a `segments` query parameter holding a JSON object of the values, as `src/widgets/emby/component.jsx` does for its pause and unpause calls. Foyer URL-encodes each value. A value that is empty or contains `%`, `/`, `\` or `..` is rejected, and so is a request whose segment names differ from this list.
 
-```ts
+```js
 const widgetExample = {
-    api: "{url}/api/{endpoint}",
-    mappings: {
-        // `/api/queues/<queueId>/items`
-        queue: {
-            endpoint: "queues/{queueId}/items",
-            segments: ["queueId"],
-        },
+  api: "{url}/api/{endpoint}",
+  mappings: {
+    // `/api/queues/<queueId>/items`
+    queue: {
+      endpoint: "queues/{queueId}/items",
+      segments: ["queueId"],
     },
+  },
 };
 ```
 
 #### `map`
 
-The `map` property is a function that will be used to transform the API response before it is passed to the widget. This function is passed the raw API response, a Buffer or an already parsed value, and should return the transformed data. `asJson<T>(data)` narrows the raw response to a type. The type argument of `useWidgetAPI<T>` in the component is the type this function returns, or the raw response type when the mapping has no `map`. An arrow function that returns an object literal wraps the literal in parentheses.
+The `map` property is a function that will be used to transform the API response before it is passed to the widget. This function is passed the raw API response, a Buffer or an already parsed value, and should return the transformed data. `asJson(data)` parses a raw response as JSON. The component gets what this function returns from `useWidgetAPI`, or the raw response when the mapping has no `map`. An arrow function that returns an object literal wraps the literal in parentheses.
 
-```ts
-import { asJson } from "@/utils/proxy/api-helpers";
-import type { Notice } from "@/widgets/yourwidget/types";
+```js
+import { asJson } from "utils/proxy/api-helpers";
 
 const widgetExample = {
-    api: "{url}/api/{endpoint}",
-    mappings: {
-        // `/api/notices`
-        notices: {
-            endpoint: "notices",
-            map: (data: unknown) => ({
-                total: asJson<Notice[]>(data).length,
-            }),
-        },
-        // `/api/notices`
-        warnings: {
-            endpoint: "notices",
-            map: (data: unknown) => ({
-                total: asJson<Notice[]>(data).filter((alert) => alert.type === "warning").length,
-            }),
-        },
+  api: "{url}/api/{endpoint}",
+  mappings: {
+    // `/api/notices`
+    notices: {
+      endpoint: "notices",
+      map: (data) => ({
+        total: asJson(data).length,
+      }),
     },
+    // `/api/notices`
+    warnings: {
+      endpoint: "notices",
+      map: (data) => ({
+        total: asJson(data).filter((alert) => alert.type === "warning").length,
+      }),
+    },
+  },
 };
 ```
 
@@ -300,10 +293,10 @@ const widgetExample = {
 
 The `method` property is the HTTP method used for the upstream request. The default value is `GET`.
 
-The method of the request from the browser must match it, or the proxy answers with a 403 error. `useWidgetAPI` always sends `GET`, so a component that uses a `POST` mapping sends the request itself, as `src/widgets/uptimerobot/component.tsx` does:
+The method of the request from the browser must match it, or the proxy answers with a 403 error. `useWidgetAPI` always sends `GET`, so a component that uses a `POST` mapping sends the request itself, as `src/widgets/uptimerobot/component.jsx` does:
 
-```tsx
-const data = await apiFetch<UptimeRobotMonitors>(formatProxyUrl(widget, "getmonitors"), { method: "POST" });
+```jsx
+const data = await apiFetch(formatProxyUrl(widget, "getmonitors"), { method: "POST" });
 ```
 
 Use `POST` only for APIs that require it to read data. Widgets must not change anything in the upstream service.
@@ -312,40 +305,40 @@ Use `POST` only for APIs that require it to read data. Widgets must not change a
 
 The `headers` property is an object that contains additional headers that should be included in the API request. If your endpoint requires specific headers, you can include them here.
 
-```ts
+```js
 const widgetExample = {
-    api: "{url}/api/{endpoint}",
-    mappings: {
-        // `/api/stats`
-        stats: {
-            endpoint: "stats",
-            headers: {
-                "Content-Type": "application/json",
-            },
-        },
+  api: "{url}/api/{endpoint}",
+  mappings: {
+    // `/api/stats`
+    stats: {
+      endpoint: "stats",
+      headers: {
+        "Content-Type": "application/json",
+      },
     },
+  },
 };
 ```
 
 #### `body`
 
-The `body` property is the request body, sent together with a `method` such as `POST`. `genericProxyHandler` sends it only when it is a string, so serialize JSON with `JSON.stringify`. `credentialedProxyHandler` sends no body. A custom proxy handler can read an object `body` from the mapping itself, as `src/widgets/komodo/proxy.ts` does.
+The `body` property is the request body, sent together with a `method` such as `POST`. `genericProxyHandler` sends it only when it is a string, so serialize JSON with `JSON.stringify`. `credentialedProxyHandler` sends no body. A custom proxy handler can read an object `body` from the mapping itself, as `src/widgets/komodo/proxy.js` does.
 
-```ts
+```js
 const widgetExample = {
-    api: "{url}/api/{endpoint}",
-    proxyHandler: genericProxyHandler,
-    mappings: {
-        // `POST /api/graphql`
-        stats: {
-            endpoint: "graphql",
-            method: "POST",
-            body: JSON.stringify({ query: "query { stats { total average } }" }),
-            headers: {
-                "Content-Type": "application/json",
-            },
-        },
+  api: "{url}/api/{endpoint}",
+  proxyHandler: genericProxyHandler,
+  mappings: {
+    // `POST /api/graphql`
+    stats: {
+      endpoint: "graphql",
+      method: "POST",
+      body: JSON.stringify({ query: "query { stats { total average } }" }),
+      headers: {
+        "Content-Type": "application/json",
+      },
     },
+  },
 };
 ```
 
@@ -363,10 +356,10 @@ The `allowedEndpoints` property is a RegExp that represents the allowed endpoint
 The `mappings` or `allowedEndpoints` property is required for the widget to fetch data from more than a static URL. Foyer uses a whitelist approach to ensure that widgets only access allowed endpoints.
 :::
 
-```ts
+```js
 const widgetExample = {
-    api: "{url}/api/{endpoint}",
-    allowedEndpoints: /^(stats|notices)$/,
+  api: "{url}/api/{endpoint}",
+  allowedEndpoints: /^(stats|notices)$/,
 };
 ```
 
