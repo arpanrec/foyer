@@ -4,10 +4,9 @@ import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 
 import { withAllowedHost } from "utils/auth";
+import { validateAuthEnv } from "utils/auth-config";
 import { applyNextAuthEnv, isAuthEnabled } from "utils/env";
 import createLogger from "utils/logger";
-
-const MIN_AUTH_SECRET_LENGTH = 32;
 
 const authEnabled = isAuthEnabled();
 const issuer = process.env.FOYER_OIDC_ISSUER;
@@ -31,54 +30,14 @@ const hashPassword = (password) =>
   });
 const homepageAuthPasswordDigest = homepageAuthPassword ? hashPasswordSync(homepageAuthPassword) : null;
 
-// Also done in instrumentation.js
+// Also done in instrumentation-node.js
 applyNextAuthEnv();
 
 const defaultScope = process.env.FOYER_OIDC_SCOPE || "openid email profile";
 const cleanedIssuer = issuer ? issuer.replace(/\/+$/, "") : issuer;
 const hasOidcConfig = Boolean(issuer && clientId && clientSecret);
-const hasAnyOidcConfig = Boolean(issuer || clientId || clientSecret);
-let parsedAuthUrl;
-
-if (authEnabled) {
-  if (!process.env.NEXTAUTH_URL) {
-    throw new Error("Foyer auth is enabled but FOYER_EXTERNAL_URL (or NEXTAUTH_URL) is missing.");
-  }
-
-  try {
-    parsedAuthUrl = new URL(process.env.NEXTAUTH_URL);
-  } catch {
-    throw new Error("FOYER_EXTERNAL_URL (or NEXTAUTH_URL) must be an absolute HTTP(S) URL.");
-  }
-
-  if (
-    !["http:", "https:"].includes(parsedAuthUrl.protocol) ||
-    parsedAuthUrl.username ||
-    parsedAuthUrl.password ||
-    parsedAuthUrl.search ||
-    parsedAuthUrl.hash
-  ) {
-    throw new Error(
-      "FOYER_EXTERNAL_URL (or NEXTAUTH_URL) must be an absolute HTTP(S) URL without credentials, query, or fragment.",
-    );
-  }
-
-  if (hasOidcConfig) {
-    if (!process.env.NEXTAUTH_SECRET) {
-      throw new Error("OIDC auth is enabled but required settings are missing.");
-    }
-  } else if (hasAnyOidcConfig) {
-    throw new Error("OIDC auth is enabled but required settings are missing.");
-  } else if (!homepageAuthPassword || !process.env.NEXTAUTH_SECRET) {
-    throw new Error("Password auth is enabled but required settings are missing.");
-  }
-
-  if (process.env.NEXTAUTH_SECRET.length < MIN_AUTH_SECRET_LENGTH) {
-    throw new Error(
-      `FOYER_AUTH_SECRET (or NEXTAUTH_SECRET) must be at least ${MIN_AUTH_SECRET_LENGTH} characters. Generate one with: openssl rand -base64 32`,
-    );
-  }
-}
+// The same check runs at startup from instrumentation-node.js; this one guards the module when it is imported alone
+const parsedAuthUrl = validateAuthEnv();
 
 // Give fail2ban / CrowdSec etc something to match on
 function logFailedPasswordSignIn() {
