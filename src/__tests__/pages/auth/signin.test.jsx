@@ -36,8 +36,8 @@ vi.mock("next-i18next/pages/serverSideTranslations", () => ({ serverSideTranslat
 
 import SignInPage, { getServerSideProps } from "pages/auth/signin";
 
-const OIDC_PROVIDERS = { "homepage-oidc": { id: "homepage-oidc", name: "Homepage OIDC", type: "oauth" } };
-const SETTINGS = { theme: "dark", color: "slate", title: "Homepage" };
+const OIDC_PROVIDERS = { "foyer-oidc": { id: "foyer-oidc", name: "Foyer OIDC", type: "oauth" } };
+const SETTINGS = { theme: "dark", color: "slate", title: "Foyer" };
 
 describe("pages/auth/signin", () => {
   beforeEach(() => {
@@ -53,7 +53,7 @@ describe("pages/auth/signin", () => {
         settings={{
           theme: "dark",
           color: "slate",
-          title: "Homepage",
+          title: "Foyer",
         }}
       />,
     );
@@ -108,7 +108,7 @@ describe("pages/auth/signin", () => {
 
     render(<SignInPage providers={OIDC_PROVIDERS} settings={SETTINGS} autoLogin />);
 
-    expect(signInMock).toHaveBeenCalledWith("homepage-oidc", { callbackUrl: "/some/page" });
+    expect(signInMock).toHaveBeenCalledWith("foyer-oidc", { callbackUrl: "/some/page" });
     expect(screen.getByText(/auth\.redirecting/i)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /auth\.loginVia/i })).not.toBeInTheDocument();
   });
@@ -169,7 +169,7 @@ describe("pages/auth/signin", () => {
     getSettingsMock.mockReturnValueOnce({
       theme: "dark",
       color: "slate",
-      title: "Homepage",
+      title: "Foyer",
       background: { image: "background.jpg", opacity: 20 },
       backgroundOpacity: 10,
       providers: {
@@ -191,7 +191,7 @@ describe("pages/auth/signin", () => {
         settings: {
           theme: "dark",
           color: "slate",
-          title: "Homepage",
+          title: "Foyer",
           background: { image: "background.jpg", opacity: 20 },
           backgroundOpacity: 10,
         },
@@ -216,7 +216,7 @@ describe("pages/auth/signin", () => {
   it("getServerSideProps falls back to no providers when auth options fail to load", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     authOptionsMock.mockImplementationOnce(() => {
-      throw new Error("Homepage auth is enabled but FOYER_EXTERNAL_URL (or NEXTAUTH_URL) is missing.");
+      throw new Error("Foyer auth is enabled but FOYER_EXTERNAL_URL (or NEXTAUTH_URL) is missing.");
     });
     getSettingsMock.mockReturnValueOnce({ theme: "dark" });
 
@@ -231,8 +231,8 @@ describe("pages/auth/signin", () => {
     authOptionsMock.mockReturnValueOnce({
       providers: [
         {
-          id: "homepage-oidc",
-          name: "Homepage OIDC",
+          id: "foyer-oidc",
+          name: "Foyer OIDC",
           type: "oauth",
           issuer: "https://oidc.example",
           clientId: "canary-client-id",
@@ -255,7 +255,7 @@ describe("pages/auth/signin", () => {
     const res = await getServerSideProps({});
 
     expect(res.props.providers).toEqual({
-      "homepage-oidc": { id: "homepage-oidc", name: "Homepage OIDC", type: "oauth" },
+      "foyer-oidc": { id: "foyer-oidc", name: "Foyer OIDC", type: "oauth" },
       credentials: { id: "credentials", name: "Password", type: "credentials" },
     });
     // These props get serialized into the sign-in page, which is unauthenticated

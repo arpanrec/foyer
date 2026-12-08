@@ -96,7 +96,7 @@ describe("pages/api/auth/[...nextauth]", () => {
 
     await mod.authOptions.events.signIn({
       account: {
-        provider: "homepage-oidc",
+        provider: "foyer-oidc",
         access_token: "sensitive-access-token",
         id_token: "sensitive-id-token",
       },
@@ -104,7 +104,7 @@ describe("pages/api/auth/[...nextauth]", () => {
     });
     await mod.authOptions.events.signOut({ token: { sub: "sensitive-user-id" } });
 
-    expect(debugMock).toHaveBeenNthCalledWith(1, "Sign in via provider '%s'", "homepage-oidc");
+    expect(debugMock).toHaveBeenNthCalledWith(1, "Sign in via provider '%s'", "foyer-oidc");
     expect(debugMock).toHaveBeenNthCalledWith(2, "Sign out");
     expect(JSON.stringify(debugMock.mock.calls)).not.toContain("sensitive");
   });
@@ -196,8 +196,8 @@ describe("pages/api/auth/[...nextauth]", () => {
     expect(typeof provider.authorize).toBe("function");
     expect(mod.authOptions.useSecureCookies).toBe(true);
     await expect(provider.options.authorize({ password: "secret" })).resolves.toEqual({
-      id: "homepage",
-      name: "Homepage",
+      id: "foyer",
+      name: "Foyer",
     });
     await expect(provider.options.authorize({ password: "wrong" })).resolves.toBeNull();
     await expect(provider.options.authorize({ password: 123 })).resolves.toBeNull();
@@ -236,8 +236,8 @@ describe("pages/api/auth/[...nextauth]", () => {
 
     await expect(provider.options.authorize({ password: "a" })).resolves.toBeNull();
     await expect(provider.options.authorize({ password: "é" })).resolves.toEqual({
-      id: "homepage",
-      name: "Homepage",
+      id: "foyer",
+      name: "Foyer",
     });
   });
 
@@ -278,7 +278,7 @@ describe("pages/api/auth/[...nextauth]", () => {
     const [provider] = mod.authOptions.providers;
 
     expect(provider).toMatchObject({
-      id: "homepage-oidc",
+      id: "foyer-oidc",
       name: "My OIDC",
       type: "oauth",
       idToken: true,

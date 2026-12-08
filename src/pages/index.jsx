@@ -368,7 +368,7 @@ function Home({ initialSettings }) {
   return (
     <>
       <Head>
-        <title>{initialSettings.title || "Homepage"}</title>
+        <title>{initialSettings.title || "Foyer"}</title>
         <meta
           name="description"
           content={

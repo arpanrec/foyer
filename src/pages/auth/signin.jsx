@@ -19,7 +19,7 @@ export default function SignIn({ providers, settings, autoLogin }) {
   const [password, setPassword] = useState("");
   const theme = settings?.theme || "dark";
   const color = settings?.color || "slate";
-  const title = settings?.title || "Homepage";
+  const title = settings?.title || "Foyer";
   const callbackUrl = useMemo(() => {
     const value = router.query?.callbackUrl;
     return typeof value === "string" ? value : "/";

@@ -29,7 +29,7 @@ let parsedAuthUrl;
 
 if (authEnabled) {
   if (!process.env.NEXTAUTH_URL) {
-    throw new Error("Homepage auth is enabled but FOYER_EXTERNAL_URL (or NEXTAUTH_URL) is missing.");
+    throw new Error("Foyer auth is enabled but FOYER_EXTERNAL_URL (or NEXTAUTH_URL) is missing.");
   }
 
   try {
@@ -87,8 +87,8 @@ if (authEnabled) {
   if (hasOidcConfig) {
     providers = [
       {
-        id: "homepage-oidc",
-        name: process.env.FOYER_OIDC_NAME || "Homepage OIDC",
+        id: "foyer-oidc",
+        name: process.env.FOYER_OIDC_NAME || "Foyer OIDC",
         type: "oauth",
         idToken: true,
         checks: ["pkce", "state", "nonce"],
@@ -131,8 +131,8 @@ if (authEnabled) {
             return null;
           }
           return {
-            id: "homepage",
-            name: "Homepage",
+            id: "foyer",
+            name: "Foyer",
           };
         },
       }),
