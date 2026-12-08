@@ -1,8 +1,8 @@
 import classNames from "classnames";
-import { useTranslation } from "next-i18next/pages";
-import { useContext } from "react";
 import Block from "components/services/widget/block";
 import Container from "components/services/widget/container";
+import { useTranslation } from "next-i18next/pages";
+import { useContext } from "react";
 import { SettingsContext } from "utils/contexts/settings";
 
 import useCurrentTime from "utils/hooks/use-current-time";

@@ -1,8 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 import classNames from "classnames";
+import Container from "components/services/widget/container";
 import { useTranslation } from "next-i18next/pages";
 import { useContext } from "react";
-import Container from "components/services/widget/container";
 import { SettingsContext } from "utils/contexts/settings";
 
 import { proxiedImageUrl } from "utils/image-url";
