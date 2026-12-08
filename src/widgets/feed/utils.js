@@ -1,5 +1,6 @@
 import sax from "sax";
-import { xml2js } from "xml-js";
+
+import { xmlToCompact } from "utils/xml";
 
 const asArray = (value) => (value === undefined || value === null ? [] : [].concat(value));
 
@@ -88,7 +89,7 @@ function parseAtomEntry(entry) {
 }
 
 export function parseFeed(xml) {
-  const doc = xml2js(xml, { compact: true });
+  const doc = xmlToCompact(xml);
 
   let items;
   let site;
