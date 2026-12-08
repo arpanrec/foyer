@@ -118,6 +118,7 @@ import qnap from "./qnap/widget";
 import qui from "./qui/widget";
 import radarr from "./radarr/widget";
 import readarr from "./readarr/widget";
+import releases from "./releases/widget";
 import romm from "./romm/widget";
 import rutorrent from "./rutorrent/widget";
 import sabnzbd from "./sabnzbd/widget";
@@ -287,6 +288,7 @@ const widgets = {
   qui,
   radarr,
   readarr,
+  releases,
   romm,
   rutorrent,
   sabnzbd,

@@ -422,6 +422,10 @@ export function cleanServiceGroups(groups) {
           // qui
           instance,
 
+          // releases
+          collapseAfter,
+          showSourceIcon,
+
           // speedtest
           bitratePrecision,
 
@@ -676,6 +680,10 @@ export function cleanServiceGroups(groups) {
         }
         if (type === "feed") {
           if (layout) widget.layout = layout;
+        }
+        if (type === "releases") {
+          if (collapseAfter !== undefined) widget.collapseAfter = collapseAfter;
+          if (showSourceIcon !== undefined) widget.showSourceIcon = showSourceIcon;
         }
         if (type === "dockhand") {
           if (environment) widget.environment = environment;
