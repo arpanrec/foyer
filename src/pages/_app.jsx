@@ -1,3 +1,4 @@
+import SwrCachePersistence from "components/swr-cache-persistence";
 import { SessionProvider } from "next-auth/react";
 import { appWithTranslation } from "next-i18next/pages";
 import Head from "next/head";
@@ -85,6 +86,7 @@ function MyApp({ Component, pageProps }) {
             content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
           />
         </Head>
+        <SwrCachePersistence />
         <ColorProvider>
           <ThemeProvider>
             <SettingsProvider>
