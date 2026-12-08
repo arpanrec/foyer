@@ -1,19 +1,7 @@
 import { createHash } from "crypto";
-import { readFileSync } from "fs";
-import { join } from "path";
 
 import { withAuth } from "utils/auth";
-import checkAndCopyConfig, { CONF_DIR } from "utils/config/config";
-
-const configs = [
-  "docker.yaml",
-  "settings.yaml",
-  "services.yaml",
-  "bookmarks.yaml",
-  "widgets.yaml",
-  "custom.css",
-  "custom.js",
-];
+import { getConfigHash } from "utils/config/store";
 
 function hash(buffer) {
   const hashSum = createHash("sha256");
@@ -22,16 +10,11 @@ function hash(buffer) {
 }
 
 async function handler(req, res) {
-  const hashes = configs.map((config) => {
-    checkAndCopyConfig(config);
-    const configYaml = join(CONF_DIR, config);
-    return hash(readFileSync(configYaml, "utf8"));
-  });
-
   // set to date by docker entrypoint, will force revalidation between restarts/recreates
   const buildTime = process.env.FOYER_BUILDTIME?.length ? process.env.FOYER_BUILDTIME : "";
 
-  const combinedHash = hash(hashes.join("") + buildTime);
+  // the hash of the loaded config values, custom CSS and JS included, changes when a reload loads a different config
+  const combinedHash = hash(getConfigHash() + buildTime);
 
   res.send({
     hash: combinedHash,

@@ -1,4 +1,5 @@
 import { createHash } from "crypto";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import createMockRes from "test-utils/create-mock-res";
@@ -7,58 +8,41 @@ function sha256(input) {
   return createHash("sha256").update(input).digest("hex");
 }
 
-const { readFileSync, checkAndCopyConfig, CONF_DIR } = vi.hoisted(() => ({
-  readFileSync: vi.fn(),
-  checkAndCopyConfig: vi.fn(),
-  CONF_DIR: "/conf",
+const { getConfigHash } = vi.hoisted(() => ({
+  getConfigHash: vi.fn(() => "abcd"),
 }));
 
-vi.mock("fs", () => ({
-  readFileSync,
-}));
-
-vi.mock("utils/config/config", () => ({
-  default: checkAndCopyConfig,
-  CONF_DIR,
+vi.mock("utils/config/store", () => ({
+  getConfigHash,
 }));
 
 import handler from "pages/api/hash";
 
 describe("pages/api/hash", () => {
-  const originalBuildTime = process.env.FOYER_BUILDTIME;
+  const originalBuildTime = process.env["FOYER_BUILDTIME"];
 
   beforeEach(() => {
     vi.clearAllMocks();
-    process.env.FOYER_BUILDTIME = originalBuildTime;
+    process.env["FOYER_BUILDTIME"] = originalBuildTime;
   });
 
-  it("returns a combined sha256 hash of known config files and build time", async () => {
-    process.env.FOYER_BUILDTIME = "build-1";
+  it("hashes the config hash and the build time", async () => {
+    process.env["FOYER_BUILDTIME"] = "build-1";
 
-    // Return deterministic contents based on file name.
-    readFileSync.mockImplementation((filePath) => {
-      const name = filePath.split("/").pop();
-      return `content:${name}`;
-    });
-
-    const req = { query: {} };
     const res = createMockRes();
+    await handler({ query: {} }, res);
 
-    await handler(req, res);
+    expect(res.body).toEqual({ hash: sha256("abcd" + "build-1") });
+  });
 
-    const configs = [
-      "docker.yaml",
-      "settings.yaml",
-      "services.yaml",
-      "bookmarks.yaml",
-      "widgets.yaml",
-      "custom.css",
-      "custom.js",
-    ];
-    const hashes = configs.map((c) => sha256(`content:${c}`));
-    const expected = sha256(hashes.join("") + "build-1");
+  it("changes when the loaded config changes", async () => {
+    const first = createMockRes();
+    await handler({ query: {} }, first);
 
-    expect(checkAndCopyConfig).toHaveBeenCalled();
-    expect(res.body).toEqual({ hash: expected });
+    getConfigHash.mockReturnValueOnce("efgh");
+    const second = createMockRes();
+    await handler({ query: {} }, second);
+
+    expect(second.body).not.toEqual(first.body);
   });
 });
