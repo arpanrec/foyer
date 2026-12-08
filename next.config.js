@@ -9,12 +9,8 @@ const nextConfig = {
     "/**": ["./next-i18next.config.js"],
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "cdn.jsdelivr.net",
-      },
-    ],
+    // Icons come from /api/icons and /api/icon-proxy, whose URLs carry a query string
+    localPatterns: [{ pathname: "/**" }],
     unoptimized: true,
   },
   i18n,
