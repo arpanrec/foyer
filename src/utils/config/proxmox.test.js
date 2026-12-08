@@ -18,7 +18,7 @@ vi.mock("fs", () => ({
   readFileSync: fs.readFileSync,
 }));
 
-vi.mock("utils/config/yaml", () => ({ loadYaml: yaml.load }));
+vi.mock("utils/config/store", () => ({ getConfig: yaml.load }));
 
 vi.mock("utils/config/config", () => ({
   default: checkAndCopyConfig,
@@ -28,11 +28,10 @@ vi.mock("utils/config/config", () => ({
 import { getProxmoxConfig } from "./proxmox";
 
 describe("utils/config/proxmox", () => {
-  it("loads and parses proxmox.yaml", () => {
+  it("reads the proxmox config member", () => {
     yaml.load.mockReturnValueOnce({ pve: { url: "http://pve" } });
 
     expect(getProxmoxConfig()).toEqual({ pve: { url: "http://pve" } });
-    expect(checkAndCopyConfig).toHaveBeenCalledWith("proxmox.yaml");
-    expect(fs.readFileSync).toHaveBeenCalledWith("/conf/proxmox.yaml", "utf8");
+    expect(yaml.load).toHaveBeenCalledWith("proxmox");
   });
 });
