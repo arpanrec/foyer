@@ -468,7 +468,7 @@ function Home({ initialSettings }) {
           </div>
 
           <div id="version" className="flex mt-4 w-full justify-end">
-            {!settings.hideVersion && <Version disableUpdateCheck={settings.disableUpdateCheck} />}
+            {!settings.hideVersion && <Version />}
           </div>
         </div>
       </div>

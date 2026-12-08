@@ -3,32 +3,7 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { cache, cv, useSWR } = vi.hoisted(() => ({
-  cache: {
-    get: vi.fn(),
-    put: vi.fn(),
-  },
-  cv: {
-    validate: vi.fn(),
-    compareVersions: vi.fn(),
-  },
-  useSWR: vi.fn(),
-}));
-
-vi.mock("memory-cache", () => ({
-  default: cache,
-}));
-
-vi.mock("compare-versions", () => ({
-  validate: cv.validate,
-  compareVersions: cv.compareVersions,
-}));
-
-vi.mock("swr", () => ({
-  default: useSWR,
-}));
-
-import Version from "./version";
+import Version from "components/version";
 
 describe("components/version", () => {
   beforeEach(() => {
@@ -39,30 +14,20 @@ describe("components/version", () => {
   });
 
   it("renders non-link version text for dev/main/nightly", () => {
-    cv.validate.mockReturnValue(false);
-    cache.get.mockReturnValue(null);
-    useSWR.mockReturnValue({ data: undefined });
-
     render(<Version />);
 
     expect(screen.getByText(/dev \(abcdef0/)).toBeInTheDocument();
     expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 
-  it("renders tag link and shows update available when a newer release exists", () => {
+  it("renders a tag link for release versions", () => {
     process.env.NEXT_PUBLIC_VERSION = "1.2.3";
-    cv.validate.mockReturnValue(true);
-    cache.get.mockReturnValue(null);
-    useSWR.mockReturnValue({
-      data: [{ tag_name: "1.2.4", html_url: "http://example.com/release" }],
-    });
-    cv.compareVersions.mockReturnValue(1);
 
     render(<Version />);
 
     const links = screen.getAllByRole("link");
-    expect(links.find((a) => a.getAttribute("href")?.includes("/releases/tag/1.2.3"))).toBeTruthy();
-    expect(links.find((a) => a.getAttribute("href") === "http://example.com/release")).toBeTruthy();
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute("href")).toContain("/releases/tag/1.2.3");
   });
 
   it("falls back build time to the current date when NEXT_PUBLIC_BUILDTIME is missing", () => {
@@ -71,9 +36,40 @@ describe("components/version", () => {
       vi.setSystemTime(new Date("2021-01-02T12:00:00.000Z"));
       process.env.NEXT_PUBLIC_BUILDTIME = "";
 
-      cv.validate.mockReturnValue(false);
-      cache.get.mockReturnValue(null);
-      useSWR.mockReturnValue({ data: undefined });
+      render(<Version />);
+
+      expect(screen.getByText(/2021/)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each(["dev", "not-a-date"])("shows an unparsable NEXT_PUBLIC_BUILDTIME %j as written", (value) => {
+    process.env.NEXT_PUBLIC_BUILDTIME = value;
+
+    render(<Version />);
+
+    expect(screen.getByText(`dev (abcdef0, ${value})`)).toBeInTheDocument();
+  });
+
+  it("shows an unparsable NEXT_PUBLIC_BUILDTIME as written on the release link", () => {
+    process.env.NEXT_PUBLIC_VERSION = "1.2.3";
+    process.env.NEXT_PUBLIC_BUILDTIME = "dev";
+
+    render(<Version />);
+
+    expect(screen.getByRole("link")).toHaveTextContent("1.2.3 (abcdef0, dev)");
+  });
+
+  it.each([undefined, "   "])("falls back to the current date when NEXT_PUBLIC_BUILDTIME is %j", (value) => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2021-01-02T12:00:00.000Z"));
+      if (value === undefined) {
+        delete process.env.NEXT_PUBLIC_BUILDTIME;
+      } else {
+        process.env.NEXT_PUBLIC_BUILDTIME = value;
+      }
 
       render(<Version />);
 
