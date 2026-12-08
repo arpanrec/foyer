@@ -487,6 +487,10 @@ describe("utils/config/service-helpers", () => {
     );
     expect(widgets.find((w) => w.type === "jellystat")).toEqual(expect.objectContaining({ days: 7 }));
     expect(widgets.find((w) => w.type === "lubelogger")).toEqual(expect.objectContaining({ vehicleID: 12 }));
+    // secrets the proxies read from the full config never reach the browser
+    expect(widgets.find((w) => w.type === "gamedig")).not.toHaveProperty("gameToken");
+    expect(widgets.find((w) => w.type === "healthchecks")).toEqual(expect.objectContaining({ hasUuid: true }));
+    expect(widgets.find((w) => w.type === "healthchecks")).not.toHaveProperty("uuid");
   });
 
   it("cleanServiceGroups removes calendar integration urls from frontend widget payload", async () => {

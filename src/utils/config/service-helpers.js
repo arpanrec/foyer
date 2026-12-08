@@ -604,7 +604,6 @@ export function cleanServiceGroups(groups) {
           if (enableActiveStreams) widget.enableActiveStreams = !!JSON.parse(enableActiveStreams);
         }
         if (type === "gamedig") {
-          if (gameToken) widget.gameToken = gameToken;
         }
         if (type === "kopia") {
           if (snapshotHost) widget.snapshotHost = snapshotHost;
