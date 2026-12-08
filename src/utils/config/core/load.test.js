@@ -293,4 +293,26 @@ describe("utils/config/core", () => {
     expect(config.toLoadedConfig({ services: [] }).hash).not.toBe(config.toLoadedConfig({}).hash);
     expect(config.toLoadedConfig({}).errors).toEqual([]);
   });
+
+  it("loads the starter config in src/skeleton with no variables set", async () => {
+    process.env.FOYER_CONFIG_FILE = path.join(process.cwd(), "src", "skeleton", "foyer.config.jsonc.njk");
+    delete process.env.FOYER_VAR_OPENWEATHERMAP_API_KEY;
+    delete process.env.FOYER_VAR_PROXMOX_SECRET;
+
+    const loaded = (await loadModule()).loadConfig();
+
+    expect(loaded.errors).toEqual([]);
+    expect(Object.keys(loaded.values)).toEqual([
+      "settings",
+      "services",
+      "bookmarks",
+      "widgets",
+      "docker",
+      "kubernetes",
+      "proxmox",
+      "customCss",
+      "customJs",
+    ]);
+    expect(loaded.values.kubernetes).toEqual({ mode: "disabled" });
+  });
 });

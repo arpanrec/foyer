@@ -1,0 +1,21 @@
+{#
+    For configuration options and examples, see https://foyer.arpanrec.com/configs/
+    Foyer renders this Nunjucks template, and the templates it includes, to JSONC. Environment variables that
+    start with FOYER_VAR_ are its variables: "{{ FOYER_VAR_MY_VARIABLE }}". Click the reload button in the dashboard
+    footer after a change.
+    custom.css and custom.js sit next to this file; see https://foyer.arpanrec.com/configs/custom-css-js/
+#}
+{% set customCss %}{% include "./custom.css" %}{% endset %}
+{% set customJs %}{% include "./custom.js" %}{% endset %}
+{
+    "$schema": "https://foyer.arpanrec.com/foyer.schema.json",
+    "settings": {% include "./settings.jsonc.njk" %},
+    "services": {% include "./services.jsonc.njk" %},
+    "bookmarks": {% include "./bookmarks.jsonc.njk" %},
+    "widgets": {% include "./widgets.jsonc.njk" %},
+    "docker": {% include "./docker.jsonc.njk" %},
+    "kubernetes": {% include "./kubernetes.jsonc.njk" %},
+    "proxmox": {% include "./proxmox.jsonc.njk" %},
+    "customCss": {{ customCss | dump }},
+    "customJs": {{ customJs | dump }},
+}

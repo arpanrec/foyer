@@ -1,0 +1,13 @@
+{# For configuration options and examples, see https://foyer.arpanrec.com/configs/settings/ #}
+{
+    "title": "Foyer",
+    "theme": "dark",
+    "color": "slate",
+    {# API keys for the weather widgets, from environment variables. A Nunjucks comment, since Nunjucks renders
+       variables inside JSONC comments too.
+    "providers": {
+        "openweathermap": "{{ FOYER_VAR_OPENWEATHERMAP_API_KEY }}",
+        "weatherapi": "{{ FOYER_VAR_WEATHERAPI_API_KEY }}",
+    },
+    #}
+}
