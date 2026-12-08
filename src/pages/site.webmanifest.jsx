@@ -1,6 +1,17 @@
 import { withPageAuth } from "utils/auth";
 import { getSettings } from "utils/config/config";
+import { proxiedImageUrl } from "utils/image-url";
 import themes from "utils/styles/themes";
+
+// Icons the user gave as full URLs are fetched by the server, never by the browser
+function proxiedIcons(icons) {
+  if (!Array.isArray(icons)) return icons;
+  return icons.map((icon) =>
+    icon && typeof icon === "object" && typeof icon.src === "string"
+      ? { ...icon, src: proxiedImageUrl(icon.src) }
+      : icon,
+  );
+}
 
 async function getProps({ res }) {
   const settings = getSettings();
@@ -13,7 +24,7 @@ async function getProps({ res }) {
   const manifest = {
     name: settings.title || "Foyer",
     short_name: settings.title || "Foyer",
-    icons: pwa.icons || [
+    icons: proxiedIcons(pwa.icons) || [
       {
         src: "/android-chrome-192x192.png?v=2",
         sizes: "192x192",

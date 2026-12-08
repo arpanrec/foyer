@@ -8,6 +8,7 @@ import {
 } from "utils/config/service-helpers";
 import { getConfig } from "utils/config/store";
 import { cleanWidgetGroups, widgetsFromConfig } from "utils/config/widget-helpers";
+import { allowImageUrlsIn } from "utils/image-allowlist";
 
 /**
  * Compares services by weight then by name.
@@ -241,6 +242,9 @@ export async function servicesResponse() {
       unsortedGroups.push(mergedGroup);
     }
   });
+
+  // icons of discovered services are not in the config file, so the image proxy learns them here
+  await Promise.all([allowImageUrlsIn(discoveredDockerServices), allowImageUrlsIn(discoveredKubernetesServices)]);
 
   const allGroups = [...sortedGroups.filter((g) => g), ...unsortedGroups];
   return pruneEmptyGroups(allGroups);

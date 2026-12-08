@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BiShieldQuarter } from "react-icons/bi";
 
 import { getSettings } from "utils/config/config";
+import { backgroundImageUrl } from "utils/image-url";
 import normalizeLanguage from "utils/language";
 
 const PUBLIC_SIGN_IN_SETTINGS = ["theme", "color", "title", "background", "backgroundOpacity"];
@@ -109,7 +110,7 @@ export default function SignIn({ providers, settings, autoLogin }) {
             id="background"
             aria-hidden="true"
             style={{
-              backgroundImage: `linear-gradient(rgb(var(--bg-color) / ${opacity}), rgb(var(--bg-color) / ${opacity})), url('${backgroundImage}')`,
+              backgroundImage: `linear-gradient(rgb(var(--bg-color) / ${opacity}), rgb(var(--bg-color) / ${opacity})), url('${backgroundImageUrl(backgroundImage)}')`,
             }}
           />
         )}
@@ -152,7 +153,7 @@ export default function SignIn({ providers, settings, autoLogin }) {
           id="background"
           aria-hidden="true"
           style={{
-            backgroundImage: `linear-gradient(rgb(var(--bg-color) / ${opacity}), rgb(var(--bg-color) / ${opacity})), url('${backgroundImage}')`,
+            backgroundImage: `linear-gradient(rgb(var(--bg-color) / ${opacity}), rgb(var(--bg-color) / ${opacity})), url('${backgroundImageUrl(backgroundImage)}')`,
           }}
         />
       )}

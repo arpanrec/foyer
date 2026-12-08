@@ -22,6 +22,7 @@ import { ThemeContext } from "utils/contexts/theme";
 import { withPageAuth } from "utils/auth";
 import { getDashboardData } from "utils/config/dashboard";
 import useWindowFocus from "utils/hooks/window-focus";
+import { backgroundImageUrl, proxiedImageUrl } from "utils/image-url";
 import normalizeLanguage from "utils/language";
 import themes from "utils/styles/themes";
 
@@ -379,8 +380,8 @@ function Home({ initialSettings }) {
         {/* from props, not context so its set before running JS */}
         {initialSettings.favicon ? (
           <>
-            <link rel="icon" href={initialSettings.favicon} />
-            <link rel="apple-touch-icon" sizes="180x180" href={initialSettings.favicon} />
+            <link rel="icon" href={proxiedImageUrl(initialSettings.favicon)} />
+            <link rel="apple-touch-icon" sizes="180x180" href={proxiedImageUrl(initialSettings.favicon)} />
           </>
         ) : (
           <>
@@ -534,7 +535,7 @@ export default function Wrapper({ initialSettings, fallback }) {
           id="background"
           aria-hidden="true"
           style={{
-            backgroundImage: `linear-gradient(rgb(var(--bg-color) / ${opacity}), rgb(var(--bg-color) / ${opacity})), url('${backgroundImage}')`,
+            backgroundImage: `linear-gradient(rgb(var(--bg-color) / ${opacity}), rgb(var(--bg-color) / ${opacity})), url('${backgroundImageUrl(backgroundImage)}')`,
           }}
         />
       )}
