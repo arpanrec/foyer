@@ -1,6 +1,7 @@
 import getServiceWidget from "utils/config/service-helpers";
 import createLogger from "utils/logger";
 import { httpProxy } from "utils/proxy/http";
+import { foyerUserAgent } from "utils/proxy/user-agent";
 
 const logger = createLogger("calendarProxyHandler");
 
@@ -20,7 +21,7 @@ export default async function calendarProxyHandler(req, res) {
       if (integration.url?.includes("outlook")) {
         // Outlook requires a user agent header
         options.headers = {
-          "User-Agent": `gethomepage/${process.env.NEXT_PUBLIC_VERSION || "dev"}`,
+          "User-Agent": foyerUserAgent(integration.url),
         };
       }
       const [status, , data] = await httpProxy(integration.url, options);

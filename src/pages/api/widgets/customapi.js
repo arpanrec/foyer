@@ -3,6 +3,7 @@ import { getPrivateWidgetOptions } from "utils/config/widget-helpers";
 import createLogger from "utils/logger";
 import { sanitizeErrorURL } from "utils/proxy/api-helpers";
 import { httpProxy } from "utils/proxy/http";
+import { foyerUserAgent } from "utils/proxy/user-agent";
 
 const logger = createLogger("customapi");
 
@@ -22,7 +23,7 @@ async function handler(req, res) {
     return res.status(400).json({ error: "Invalid Custom API URL" });
   }
 
-  const headers = { "User-Agent": "homepage", Accept: "application/json", ...(options.headers ?? {}) };
+  const headers = { "User-Agent": foyerUserAgent(url), Accept: "application/json", ...(options.headers ?? {}) };
   if (options.username && options.password) {
     headers.Authorization = `Basic ${Buffer.from(`${options.username}:${options.password}`).toString("base64")}`;
   }

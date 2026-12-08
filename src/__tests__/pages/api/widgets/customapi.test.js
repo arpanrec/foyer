@@ -63,7 +63,7 @@ describe("pages/api/widgets/customapi", () => {
     expect(httpProxy).toHaveBeenCalledWith(new URL("https://httpbin.org/post"), {
       method: "POST",
       headers: {
-        "User-Agent": "homepage",
+        "User-Agent": "foyer/dev",
         Accept: "application/json",
         "X-Secret-Token": "super-secret",
         "Content-Type": "application/json",
@@ -108,7 +108,7 @@ describe("pages/api/widgets/customapi", () => {
 
     expect(httpProxy).toHaveBeenCalledWith(expect.any(URL), {
       method: "GET",
-      headers: { "User-Agent": "homepage", Accept: "application/json" },
+      headers: { "User-Agent": "foyer/dev", Accept: "application/json" },
     });
     expect(res.statusCode).toBe(upstream[0] === 200 ? 500 : upstream[0]);
     expect(res.body.error.url).toBe("api.github.com (see logs for details)");

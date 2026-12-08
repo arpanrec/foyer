@@ -6,6 +6,7 @@ import getServiceWidget from "utils/config/service-helpers";
 import createLogger from "utils/logger";
 import { sanitizeErrorURL } from "utils/proxy/api-helpers";
 import { httpProxy } from "utils/proxy/http";
+import { foyerUserAgent } from "utils/proxy/user-agent";
 
 const logger = createLogger("feedProxyHandler");
 const CACHE_MS = 10 * 60 * 1000;
@@ -30,7 +31,7 @@ export default async function feedProxyHandler(req, res) {
   if (!items) {
     const [status, , data] = await httpProxy(url, {
       headers: {
-        "User-Agent": `gethomepage/${process.env.NEXT_PUBLIC_VERSION || "dev"}`,
+        "User-Agent": foyerUserAgent(url),
         Accept: "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.8",
       },
     });
