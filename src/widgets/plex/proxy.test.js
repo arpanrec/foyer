@@ -47,8 +47,8 @@ vi.mock("memory-cache", () => ({
   default: cache,
   ...cache,
 }));
-vi.mock("xml-js", () => ({
-  xml2json,
+vi.mock("utils/xml", () => ({
+  xmlToCompact: (xml) => JSON.parse(xml2json(xml)),
 }));
 vi.mock("widgets/widgets", () => ({
   default: {
