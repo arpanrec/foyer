@@ -3,22 +3,21 @@ import { useContext } from "react";
 import { SettingsContext } from "utils/contexts/settings";
 import { ThemeContext } from "utils/contexts/theme";
 
+import { absoluteImageUrl, proxiedImageUrl } from "utils/image-url";
 import selfhstIcons from "utils/selfhst-icons";
 
-const iconSetURLs = {
-  mdi: "https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/",
-  si: "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/",
-};
+// Every icon is served by the Foyer server (/api/icons), so the browser never contacts a CDN
+const iconSets = new Set(["mdi", "si"]);
 
 export default function ResolvedIcon({ icon, width = 32, height = 32, alt = "logo" }) {
   const { settings } = useContext(SettingsContext);
   const { theme } = useContext(ThemeContext);
 
-  // direct or relative URLs
-  if (icon.startsWith("http") || icon.startsWith("/")) {
+  // relative URLs are served by this origin, full URLs go through the server so the browser never contacts them
+  if (absoluteImageUrl(icon) || icon.startsWith("/")) {
     return (
       <Image
-        src={`${icon}`}
+        src={proxiedImageUrl(icon)}
         width={width}
         height={height}
         style={{
@@ -54,7 +53,7 @@ export default function ResolvedIcon({ icon, width = 32, height = 32, alt = "log
 
     return (
       <Image
-        src={`https://cdn.jsdelivr.net/gh/selfhst/icons@main/${extension}/${iconName}.${extension}`}
+        src={`/api/icons/sh/${extension}/${iconName}.${extension}`}
         width={width}
         height={height}
         style={{
@@ -69,7 +68,7 @@ export default function ResolvedIcon({ icon, width = 32, height = 32, alt = "log
     );
   }
 
-  if (prefix in iconSetURLs) {
+  if (iconSets.has(prefix)) {
     // default to theme setting
     let iconName = icon.replace(`${prefix}-`, "").replace(".svg", "");
     let iconColor =
@@ -84,7 +83,7 @@ export default function ResolvedIcon({ icon, width = 32, height = 32, alt = "log
       iconColor = `${colorMatches[0]}`;
     }
 
-    const iconSource = `${iconSetURLs[prefix]}${iconName}.svg`;
+    const iconSource = `/api/icons/${prefix}/${iconName}.svg`;
 
     return (
       <div
@@ -106,7 +105,7 @@ export default function ResolvedIcon({ icon, width = 32, height = 32, alt = "log
     const iconName = icon.replace(".svg", "");
     return (
       <Image
-        src={`https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/${iconName}.svg`}
+        src={`/api/icons/di/svg/${iconName}.svg`}
         width={width}
         height={height}
         style={{
@@ -125,7 +124,7 @@ export default function ResolvedIcon({ icon, width = 32, height = 32, alt = "log
     const iconName = icon.replace(".webp", "");
     return (
       <Image
-        src={`https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/${iconName}.webp`}
+        src={`/api/icons/di/webp/${iconName}.webp`}
         width={width}
         height={height}
         style={{
@@ -143,7 +142,7 @@ export default function ResolvedIcon({ icon, width = 32, height = 32, alt = "log
   const iconName = icon.replace(".png", "");
   return (
     <Image
-      src={`https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/${iconName}.png`}
+      src={`/api/icons/di/png/${iconName}.png`}
       width={width}
       height={height}
       style={{
