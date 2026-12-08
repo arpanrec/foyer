@@ -1,39 +1,32 @@
 # Security Policy
 
+## Supported versions
+
+| Version                                                                                                       | Supported          |
+| ------------------------------------------------------------------------------------------------------------- | ------------------ |
+| Latest 0.0.x release                                                                                          | :white_check_mark: |
+| `docker.io/arpanrecme/foyer:latest` (and the same build at `ghcr.io/arpanrec/foyer:latest`) and `main` builds | :white_check_mark: |
+| Older 0.0.x releases                                                                                          | :x:                |
+
+Security fixes go into the `main` branch and ship in the next release. If you run an older version, upgrade before reporting.
+
 ## Reporting a vulnerability
 
-Please report security vulnerabilities privately through GitHub's [Report a vulnerability](https://github.com/gethomepage/homepage/security/advisories/new) form. Use [Discussions](https://github.com/gethomepage/homepage/discussions) for support, ordinary bugs, and feature or hardening requests.
+Do not open a public issue, discussion, or pull request for a security problem.
 
-Include the Homepage version or commit, deployment configuration, attacker permissions, reproduction steps, and observed security impact. Use test credentials and remove real secrets from attachments. Reproduce against the latest release or current source and explain which security boundary the behavior crosses.
+Report it privately through GitHub: go to the [Security tab](https://github.com/arpanrec/foyer/security) and click **Report a vulnerability**, or open the [advisory form](https://github.com/arpanrec/foyer/security/advisories/new) directly.
 
-## Security model
+Include as much of the following as you can:
 
-Homepage is a self-hosted dashboard that connects to services chosen by its operator. Users who can change its configuration, including service discovery inputs, are trusted. Configuration capabilities include widget request destinations and substitution of `HOMEPAGE_VAR_*` and `HOMEPAGE_FILE_*` values.
+- The affected version, image tag, or commit
+- How you deploy Foyer (Docker, Kubernetes, source) and whether it sits behind a reverse proxy
+- Steps to reproduce, with a minimal configuration (remove real API keys, tokens, and hostnames)
+- What an attacker can do with the issue
 
-Homepage does not provide per-user resource permissions. Built-in authentication controls access to the dashboard; it does not create separate authorization levels among dashboard users. Displaying a subset of resources is not an access-control policy.
+The report stays private between you and the maintainers until a fix is released. Once it ships, the advisory is published and you are credited unless you ask not to be.
 
-Follow the [deployment security guidance](https://gethomepage.dev/installation/). Access from untrusted networks requires authentication and appropriate reverse-proxy or VPN protection. `HOMEPAGE_ALLOWED_HOSTS` validates request hosts; it is not authentication or a client IP allowlist.
+## Scope
 
-## Examples outside the security scope
+Foyer proxies requests to the services configured in its widgets and can expose data from them. It expects to sit behind a reverse proxy or VPN that enforces authentication, TLS, and strict Host header validation whenever it is reachable from an untrusted network. Reports that rely on running Foyer directly on the internet without that protection are out of scope, unless the issue bypasses Foyer's own optional login.
 
-The following do not, by themselves, establish a Homepage vulnerability:
-
-- **Configuration-directed requests.** An operator setting a widget, monitor, or other configured request destination to an internal address or a server they control is using a supported capability, not demonstrating SSRF.
-- **Configuration-directed disclosure.** A configuration author placing an interpolation variable in a displayed field, or sending configured credentials to a destination they choose, is not bypassing credential isolation from configuration authors. This also applies to discovery annotations and labels.
-- **Assumed resource permissions.** A dashboard user querying resource statistics beyond the cards displayed on the dashboard does not bypass per-resource permissions; Homepage does not provide those permissions.
-- **Host validation treated as login.** Supplying an allowed Host header does not demonstrate an authentication bypass. A publicly exposed instance with no authentication is not evidence that Homepage's authentication was bypassed.
-- **Operator-controlled failure conditions.** Configuring an upstream to return excessively large responses, supplying invalid configuration that produces an error, or modifying files with existing filesystem access does not alone demonstrate an attack by a less-trusted party.
-- **Upstream API conventions.** A service's documented credential parameter or authentication mechanism is not, by itself, a Homepage vulnerability. Show unintended exposure caused by Homepage.
-- **Unverified dependency or code findings.** A scanner alert, affected dependency version, suspicious code pattern, or a dangerous-looking URL in an intermediate object needs a reachable exploit path and demonstrated impact in Homepage. Account for framework protections and existing checks.
-
-Reports involving these features are welcome when they demonstrate an unintended boundary crossing, such as an attacker changing request destinations without configuration access, obtaining protected credentials, executing script in another user's browser, or bypassing enabled authentication. Explain how the attacker obtains the required control rather than assuming it.
-
-We may accept straightforward hardening improvements without treating the original behavior as a security vulnerability. A possible misuse of a feature does not necessarily justify changing or restricting that feature.
-
-## AI-assisted reports
-
-Disclose AI assistance and verify the findings yourself. Reports must describe behavior you have reproduced, with realistic prerequisites and impact. Generated tests that assert a hypothetical requirement, static-analysis output, and confident descriptions of an untested attack are not substitutes for verification.
-
-## Review expectations
-
-Homepage is maintained by volunteers. We review reports as time permits and may request further evidence. Incomplete, duplicate, speculative, or out-of-scope reports may be closed without extended discussion. Good-faith mistakes are welcome; repeated unverified submissions may result in restrictions on further reports.
+Vulnerabilities in the third-party services that widgets connect to belong with those projects.
