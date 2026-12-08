@@ -4,8 +4,8 @@ import { format as utilFormat } from "node:util";
 
 import winston from "winston";
 
-import { errorMessage } from "utils/error";
 import { dataDir } from "utils/env";
+import { errorMessage } from "utils/error";
 
 export const LOG_FILE = "foyer.log";
 

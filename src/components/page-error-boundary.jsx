@@ -1,5 +1,5 @@
-import React from "react";
 import PageError from "components/page-error";
+import React from "react";
 
 // Catches an error thrown while a page renders and shows PageError in its place. Retrying renders the page again.
 export default class PageErrorBoundary extends React.Component {

@@ -1,8 +1,8 @@
 import classNames from "classnames";
+import Container from "components/services/widget/container";
 import { useTranslation } from "next-i18next/pages";
 import { useContext, useState } from "react";
 import { SiForgejo, SiGithub, SiGitlab } from "react-icons/si";
-import Container from "components/services/widget/container";
 import { SettingsContext } from "utils/contexts/settings";
 
 import useWidgetAPI from "utils/proxy/use-widget-api";

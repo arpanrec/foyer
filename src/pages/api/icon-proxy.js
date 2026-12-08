@@ -1,10 +1,10 @@
-import { firstQueryValue } from "utils/query";
 import { withAuth } from "utils/auth";
 import { requestsNoCache } from "utils/cache-control";
 import { sendIcon } from "utils/icon-response";
 import { DEFAULT_MAX_AGE_SECONDS, getRemoteImage } from "utils/icons";
 import { isImageUrlAllowed, isPublicOnlyImageUrl } from "utils/image-allowlist";
 import createLogger from "utils/logger";
+import { firstQueryValue } from "utils/query";
 
 const logger = createLogger("iconProxy");
 

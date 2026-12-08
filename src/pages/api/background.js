@@ -1,6 +1,6 @@
-import { getSettings } from "utils/config/config";
 import { withAuth } from "utils/auth";
 import { requestsNoCache } from "utils/cache-control";
+import { getSettings } from "utils/config/config";
 import { sendIcon } from "utils/icon-response";
 import { getRemoteImage } from "utils/icons";
 import { absoluteImageUrl } from "utils/image-url";

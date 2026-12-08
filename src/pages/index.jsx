@@ -1,8 +1,8 @@
 import classNames from "classnames";
 import BookmarksGroup from "components/bookmarks/group";
 import DarkReaderBanner from "components/dark-reader-banner";
-import { LoadingScreen } from "components/loading";
 import ErrorBoundary from "components/errorboundry";
+import { LoadingScreen } from "components/loading";
 import QuickLaunch from "components/quicklaunch";
 import ServicesGroup from "components/services/group";
 import Tab, { slugifyAndEncode } from "components/tab";

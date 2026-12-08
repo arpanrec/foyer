@@ -1,5 +1,5 @@
-import { Suspense, useState } from "react";
 import { Spinner } from "components/loading";
+import { Suspense, useState } from "react";
 
 /**
  * Renders its children from the first time `open` is true and keeps them mounted afterwards. A group that

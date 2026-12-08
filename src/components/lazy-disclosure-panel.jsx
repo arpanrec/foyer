@@ -1,6 +1,6 @@
 import { Disclosure } from "@headlessui/react";
-import { useContext } from "react";
 import LazyPanel from "components/lazy-panel";
+import { useContext } from "react";
 import { WidgetVisibilityContext } from "utils/contexts/widget-visibility";
 
 /**
