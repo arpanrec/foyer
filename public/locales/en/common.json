@@ -47,6 +47,15 @@
     "yahoofinance": {
         "loading": "Loading"
     },
+    "livestreamer": {
+        "live": "Live",
+        "offline": "Offline",
+        "notFound": "Not found",
+        "viewers": "viewers",
+        "noChannels": "No channels to display",
+        "showMore": "Show more",
+        "showLess": "Show less"
+    },
     "widget": {
         "missing_type": "Missing Widget Type: {{type}}",
         "api_error": "API Error",

@@ -76,6 +76,7 @@ const components = {
   kopia: dynamic(() => import("./kopia/component")),
   lidarr: dynamic(() => import("./lidarr/component")),
   linkwarden: dynamic(() => import("./linkwarden/component")),
+  livestreamer: dynamic(() => import("./livestreamer/component")),
   lubelogger: dynamic(() => import("./lubelogger/component")),
   mailcow: dynamic(() => import("./mailcow/component")),
   maintainerr: dynamic(() => import("./maintainerr/component")),

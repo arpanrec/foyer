@@ -391,6 +391,10 @@ export function cleanServiceGroups(groups) {
           namespace,
           podSelector,
 
+          // livestreamer (reads collapseAfter too)
+          hideOffline,
+          showPreview,
+
           // lubelogger
           vehicleID,
 
@@ -712,6 +716,11 @@ export function cleanServiceGroups(groups) {
         if (type === "technitium") {
           if (node !== undefined) widget.node = node;
           if (range !== undefined) widget.range = range;
+        }
+        if (type === "livestreamer") {
+          if (collapseAfter !== undefined) widget.collapseAfter = collapseAfter;
+          if (hideOffline !== undefined) widget.hideOffline = hideOffline;
+          if (showPreview !== undefined) widget.showPreview = showPreview;
         }
         if (type === "lubelogger") {
           if (vehicleID !== undefined) widget.vehicleID = parseInt(vehicleID, 10);
