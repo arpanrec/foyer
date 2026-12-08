@@ -1,0 +1,30 @@
+# Extends the default Betterleaks rules. .git-hooks/pre-commit scans staged changes and the whole git history with this
+# file, and CI scans the whole git history with it.
+# A line that is not a secret ends with a "betterleaks:allow" comment.
+
+title = "Foyer Betterleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Placeholders in docs, the starter config, tests and translations"
+paths = [
+    '''^docs/''',
+    '''^src/skeleton/''',
+    '''^src/__tests__/''',
+    '''.*\.test\.[jt]sx?$''',
+    '''^public/locales/''',
+]
+
+[[allowlists]]
+description = "Twitch's public web client ID"
+regexTarget = "secret"
+regexes = ['''^kimne78kx3ncx6brgo4mv6wki5h1ko$''']
+
+[[allowlists]]
+description = "Sign-in labels in the translation files: the auth.password and auth.invalidPassword keys hold UI text"
+condition = "AND"
+paths = ['''^public/locales/[^/]+/common\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"(password|invalidPassword)": "[^"]*",?\s*$''']

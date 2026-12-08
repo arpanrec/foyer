@@ -1,0 +1,68 @@
+language: en-US
+early_access: false
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: true
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches: ["main", "dev", "foyer"]
+  path_filters:
+    - "!pnpm-lock.yaml"
+    - "!public/locales/!(en)/**"
+    - "!coverage/**"
+    - "!.next/**"
+    - "!docs/dist/**"
+    - "!docs/.astro/**"
+  path_instructions:
+    - path: "src/**"
+      instructions: >-
+        The code is JavaScript on the Next.js Pages Router and follows upstream Homepage's layout, so a change to a
+        file that also exists upstream should stay as small as possible. New server code logs through
+        `createLogger(label)` from `utils/logger`. Check that the log level fits: `error` when an upstream call or
+        Foyer itself failed, `warn` for bad config or a bad request or anything skipped because of one, `info` for
+        one-time lifecycle events, `debug` for detail. A `warn` or `error` names where it comes from, such as the
+        widget type, service and group, or the value that was wrong. Imports from `src` are bare, such as
+        `utils/logger`.
+    - path: "src/pages/**"
+      instructions: >-
+        An API endpoint exports `withAuth(handler)`. Credentials must never reach the browser; every call to a
+        backend service goes through the server. Tests of pages and API endpoints live under `src/__tests__/pages/`.
+    - path: "src/widgets/**"
+      instructions: >-
+        Service widgets go through the services proxy. Check that a widget option reaches the browser only when it
+        is whitelisted and holds no secret, that endpoints are anchored (`^...$`) in `allowedEndpoints`, and that a
+        widget does not make write calls or let the user configure the refresh interval.
+    - path: "src/components/widgets/**"
+      instructions: >-
+        Information widgets read private options on the server with `getPrivateWidgetOptions`. Client components
+        import `useTranslation` from `next-i18next/pages`.
+    - path: "**/*.test.{js,jsx}"
+      instructions: >-
+        Component tests start with `// @vitest-environment jsdom`. In tests `t(key)` returns the key, so assert on
+        keys and plain numbers. A test that mocks `utils/logger` gives the mock `debug`, `info`, `warn` and `error`.
+        Changed lines should be covered, branches included.
+    - path: "public/locales/en/common.json"
+      instructions: Only English strings are edited here.
+    - path: "docs/**"
+      instructions: >-
+        Docs show config as JSONC with quoted keys, and describe only what is present now, without history such as
+        "previously" or "no longer". Check that examples match the option names in the code.
+    - path: ".github/workflows/**"
+      instructions: >-
+        Every job needs an `if:` that starts with
+        `github.server_url == 'https://github.com' && github.repository == 'arpanrec/foyer'`. Pin actions to a commit
+        SHA. A workflow that runs a `package.json` script must use a script that exists.
+  tools:
+    gitleaks:
+      enabled: false
+    markdownlint:
+      enabled: false
+chat:
+  auto_reply: true
