@@ -22,6 +22,19 @@ TypeScript and the Next.js 16 `src/proxy.ts`, and it tracks the latest Next.js a
 still come from upstream releases and get ported into this layout, so a change never adds a `src/pages/` route, a
 middleware file, or a `.js` or `.jsx` source file.
 
+### Features Foyer added ahead of upstream
+
+Foyer has its own implementation of each feature below, written before upstream had one. When an upstream release
+adds the same feature, stop before porting it and ask the user which implementation to keep: Foyer's, upstream's, or
+a merge of the two. Never replace Foyer's code with upstream's, or drop upstream's change, without that answer. Remove
+a feature from this list once the user has decided.
+
+- Glances 5 API support (`"version": 5` on the Glances service and info widgets). `src/widgets/glances/proxy.ts`
+  and `src/widgets/glances/normalize.ts` reshape a Glances 5 response into the Glances 4 shape the widgets read, and
+  `src/app/api/widgets/glances/handler.ts` does the same for the info widget's uptime, sensors and fs calls.
+
+Add a feature to this list in the same change that implements it.
+
 ## Commands
 
 pnpm is the only supported package manager: `devEngines.packageManager` in `package.json` makes any other one fail.
