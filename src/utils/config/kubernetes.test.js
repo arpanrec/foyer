@@ -32,7 +32,7 @@ vi.mock("fs", () => ({
   readFileSync: fs.readFileSync,
 }));
 
-vi.mock("utils/config/yaml", () => ({ loadYaml: yaml.load }));
+vi.mock("utils/config/store", () => ({ getConfig: yaml.load }));
 
 vi.mock("utils/config/config", () => ({
   default: checkAndCopyConfig,
@@ -62,11 +62,11 @@ describe("utils/config/kubernetes", () => {
     vi.clearAllMocks();
   });
 
-  it("getKubernetes loads and parses kubernetes.yaml", () => {
+  it("getKubernetes reads the kubernetes config member", () => {
     yaml.load.mockReturnValueOnce({ mode: "disabled" });
 
     expect(getKubernetes()).toEqual({ mode: "disabled" });
-    expect(checkAndCopyConfig).toHaveBeenCalledWith("kubernetes.yaml");
+    expect(yaml.load).toHaveBeenCalledWith("kubernetes");
   });
 
   it("getKubeConfig returns null when disabled", () => {
