@@ -13,16 +13,23 @@ vi.mock("next/image", () => ({
   },
 }));
 
-import Component from "./component";
+import Component from "widgets/mjpeg/component";
 
 describe("widgets/mjpeg/component", () => {
-  it("renders the stream images", () => {
-    render(<Component service={{ widget: { type: "mjpeg", stream: "http://example/stream.jpg", fit: "cover" } }} />);
+  it("streams through the server and never exposes the camera address", () => {
+    render(
+      <Component
+        service={{
+          widget: { type: "mjpeg", service_group: "Cameras", service_name: "Door", index: 0, fit: "cover" },
+        }}
+      />,
+    );
 
     const imgs = screen.getAllByAltText("stream");
     expect(imgs).toHaveLength(2);
-    expect(imgs[0].getAttribute("src")).toBe("http://example/stream.jpg");
-    expect(imgs[1].getAttribute("src")).toBe("http://example/stream.jpg");
+    const expected = "/api/mjpeg?group=Cameras&service=Door&index=0";
+    expect(imgs[0].getAttribute("src")).toBe(expected);
+    expect(imgs[1].getAttribute("src")).toBe(expected);
 
     // Both renders pass through objectFit; the first is "fill", the second uses widget.fit.
     expect(imgs[0].getAttribute("data-object-fit")).toBe("fill");

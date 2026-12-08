@@ -639,7 +639,7 @@ export function cleanServiceGroups(groups) {
           if (chartMax !== undefined) widget.chartMax = chartMax;
         }
         if (type === "mjpeg") {
-          if (stream) widget.stream = stream;
+          // the stream URL may carry a password, so the browser gets /api/mjpeg instead
           if (fit) widget.fit = fit;
         }
         if (type === "openmediavault") {

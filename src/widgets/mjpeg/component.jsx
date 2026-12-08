@@ -1,8 +1,12 @@
 import Image from "next/image";
 
+import { getURLSearchParams } from "utils/proxy/api-helpers";
+
 export default function Component({ service }) {
   const { widget } = service;
-  const { stream, fit = "contain" } = widget;
+  const { fit = "contain" } = widget;
+  // the server finds the camera's address in the config and streams it, so the browser never contacts the camera
+  const stream = `/api/mjpeg?${getURLSearchParams(widget)}`;
 
   return (
     <div>
