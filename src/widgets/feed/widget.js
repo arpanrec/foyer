@@ -1,4 +1,4 @@
-import feedProxyHandler from "./proxy";
+import feedProxyHandler from "widgets/feed/proxy";
 
 const widget = {
   api: "{url}",

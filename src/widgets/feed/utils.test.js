@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { httpUrl, parseFeed } from "./utils";
+import { httpUrl, isYouTubeShort, parseFeed } from "widgets/feed/utils";
 
 const rss = `<?xml version="1.0"?>
 <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:dc="http://purl.org/dc/elements/1.1/">
@@ -10,12 +10,14 @@ const rss = `<?xml version="1.0"?>
     <item>
       <title><![CDATA[Tom & Jerry]]></title>
       <link>https://example.com/one</link>
+      <comments>https://news.example.com/item?id=1</comments>
       <pubDate>Tue, 22 Sep 2026 10:00:00 GMT</pubDate>
       <media:thumbnail url="https://img.example.com/one.jpg" />
     </item>
     <item>
       <title>Enclosure image</title>
       <guid>https://example.com/two</guid>
+      <comments>/two#comments</comments>
       <dc:date>2026-09-21T10:00:00Z</dc:date>
       <enclosure url="/two.png" type="image/png" length="1" />
     </item>
@@ -23,6 +25,7 @@ const rss = `<?xml version="1.0"?>
       <title>Audio only</title>
       <link>javascript:alert(1)</link>
       <guid isPermaLink="false">abc-123</guid>
+      <comments>javascript:alert(1)</comments>
       <enclosure url="https://example.com/three.mp3" type="audio/mpeg" length="1" />
     </item>
     <item>
@@ -59,16 +62,18 @@ describe("widgets/feed/utils", () => {
       {
         title: "Tom & Jerry",
         link: "https://example.com/one",
+        comments: "https://news.example.com/item?id=1",
         date: "2026-09-22T10:00:00.000Z",
         image: "https://img.example.com/one.jpg",
       },
       {
         title: "Enclosure image",
         link: "https://example.com/two",
+        comments: "https://example.com/two#comments",
         date: "2026-09-21T10:00:00.000Z",
         image: "https://example.com/two.png",
       },
-      { title: "Audio only", link: null, date: null, image: null },
+      { title: "Audio only", link: null, comments: null, date: null, image: null },
     ]);
   });
 
@@ -77,12 +82,14 @@ describe("widgets/feed/utils", () => {
       {
         title: "Fish & chips",
         link: "https://example.com/one",
+        comments: null,
         date: "2026-09-22T12:00:00.000Z",
         image: "https://example.com/one.jpg",
       },
       {
         title: "YouTube style",
         link: "https://example.com/two",
+        comments: null,
         date: "2026-09-20T12:00:00.000Z",
         image: "https://example.com/two.jpg",
       },
@@ -146,7 +153,7 @@ describe("widgets/feed/utils", () => {
 
   it("handles single-item and empty feeds", () => {
     const single = "<rss><channel><item><title>Only</title></item></channel></rss>";
-    expect(parseFeed(single)).toEqual([{ title: "Only", link: null, date: null, image: null }]);
+    expect(parseFeed(single)).toEqual([{ title: "Only", link: null, comments: null, date: null, image: null }]);
     expect(parseFeed("<feed></feed>")).toEqual([]);
   });
 
@@ -165,5 +172,20 @@ describe("widgets/feed/utils", () => {
     [" /x ", "https://a.com/feed", "https://a.com/x"],
   ])("httpUrl(%j, %j) is %j", (value, base, expected) => {
     expect(httpUrl(value, base)).toBe(expected);
+  });
+
+  it.each([
+    ["https://www.youtube.com/shorts/VIDEO_ID", true],
+    ["https://www.youtube.com/shorts/mND4T0lzg_g?feature=share", true],
+    ["https://youtube.com/shorts/abc123xyz", true],
+    ["http://www.youtube.com/shorts/123", true],
+    ["https://www.youtube.com/watch?v=VIDEO_ID", false],
+    ["https://www.youtube.com/channel/UC123", false],
+    ["https://example.com/shorts/123", false],
+    ["", false],
+    [null, false],
+    [undefined, false],
+  ])("isYouTubeShort(%j) is %j", (link, expected) => {
+    expect(isYouTubeShort({ link })).toBe(expected);
   });
 });

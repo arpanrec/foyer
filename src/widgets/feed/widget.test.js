@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { expectWidgetConfigShape } from "test-utils/widget-config";
-
-import widget from "./widget";
+import widget from "widgets/feed/widget";
 
 describe("feed widget config", () => {
   it("exports a valid widget config", () => {

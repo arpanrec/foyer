@@ -1,8 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 import classNames from "classnames";
-import Container from "components/services/widget/container";
 import { useTranslation } from "next-i18next/pages";
 import { useContext } from "react";
+import Container from "components/services/widget/container";
 import { SettingsContext } from "utils/contexts/settings";
 
 import { proxiedImageUrl } from "utils/image-url";
@@ -90,7 +90,9 @@ export default function Component({ service }) {
   const { settings } = useContext(SettingsContext);
   const { widget } = service;
 
-  const { data, error } = useWidgetAPI(widget, undefined, undefined, { refreshInterval: 10 * 60 * 1000 });
+  const { data, error } = useWidgetAPI(widget, undefined, undefined, {
+    refreshInterval: 10 * 60 * 1000,
+  });
 
   if (error) {
     return <Container service={service} error={error} />;
