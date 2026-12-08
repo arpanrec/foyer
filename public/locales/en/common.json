@@ -44,6 +44,9 @@
         "showLess": "Show less",
         "failed": "{{count}} failed to load"
     },
+    "yahoofinance": {
+        "loading": "Loading"
+    },
     "widget": {
         "missing_type": "Missing Widget Type: {{type}}",
         "api_error": "API Error",
