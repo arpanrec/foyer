@@ -4,7 +4,7 @@ import ErrorBoundary from "components/errorboundry";
 import QuickLaunch from "components/quicklaunch";
 import ServicesGroup from "components/services/group";
 import Tab, { slugifyAndEncode } from "components/tab";
-import Revalidate from "components/toggles/revalidate";
+import Reload from "components/toggles/reload";
 import Widget from "components/widgets/widget";
 import { useTranslation } from "next-i18next/pages";
 import dynamic from "next/dynamic";
@@ -463,7 +463,7 @@ function Home({ initialSettings }) {
         <div id="footer" className="flex flex-col mt-auto p-8 w-full">
           <div id="style" className="flex w-full justify-end">
             {!settings?.color && <ColorToggle />}
-            <Revalidate />
+            <Reload />
             <SignOut />
             {!settings.theme && <ThemeToggle />}
           </div>

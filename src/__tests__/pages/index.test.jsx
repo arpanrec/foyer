@@ -171,7 +171,7 @@ vi.mock("components/widgets/widget", () => ({
   },
 }));
 
-vi.mock("components/toggles/revalidate", () => ({
+vi.mock("components/toggles/reload", () => ({
   default: () => null,
 }));
 

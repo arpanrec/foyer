@@ -32,6 +32,13 @@
         "authenticationError": "Authentication error",
         "authenticationErrorDescription": "Auth is disabled or misconfigured."
     },
+    "reload": {
+        "reload": "Reload config",
+        "brokenTitle": "Broken config",
+        "brokenMessage": "The config file did not load, so Foyer keeps using the config it already has.",
+        "failed": "The reload request failed.",
+        "close": "Close"
+    },
     "widget": {
         "missing_type": "Missing Widget Type: {{type}}",
         "api_error": "API Error",
