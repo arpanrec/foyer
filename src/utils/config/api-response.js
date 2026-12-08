@@ -1,7 +1,4 @@
-import { promises as fs } from "fs";
-import path from "path";
-
-import checkAndCopyConfig, { CONF_DIR, getSettings, substituteEnvironmentVars } from "utils/config/config";
+import { getSettings } from "utils/config/config";
 import {
   cleanServiceGroups,
   findGroupByName,
@@ -9,8 +6,8 @@ import {
   servicesFromDocker,
   servicesFromKubernetes,
 } from "utils/config/service-helpers";
+import { getConfig } from "utils/config/store";
 import { cleanWidgetGroups, widgetsFromConfig } from "utils/config/widget-helpers";
-import { loadYaml } from "utils/config/yaml";
 
 /**
  * Compares services by weight then by name.
@@ -24,12 +21,7 @@ function compareServices(service1, service2) {
 }
 
 export async function bookmarksResponse() {
-  checkAndCopyConfig("bookmarks.yaml");
-
-  const bookmarksYaml = path.join(CONF_DIR, "bookmarks.yaml");
-  const rawFileContents = await fs.readFile(bookmarksYaml, "utf8");
-  const fileContents = substituteEnvironmentVars(rawFileContents);
-  const bookmarks = loadYaml(fileContents);
+  const bookmarks = getConfig("bookmarks");
 
   if (!bookmarks) return [];
 

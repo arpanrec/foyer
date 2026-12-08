@@ -30,7 +30,7 @@ vi.mock("fs", () => ({
   promises: fs,
 }));
 
-vi.mock("utils/config/yaml", () => ({ loadYaml: yaml.load }));
+vi.mock("utils/config/store", () => ({ getConfig: yaml.load }));
 
 vi.mock("utils/config/config", () => config);
 vi.mock("utils/config/widget-helpers", () => widgetHelpers);
