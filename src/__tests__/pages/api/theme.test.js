@@ -25,7 +25,6 @@ describe("pages/api/theme", () => {
     const res = createMockRes();
     await handler({}, res);
 
-    expect(checkAndCopyConfig).toHaveBeenCalledWith("settings.yaml");
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({ color: "slate", theme: "dark" });
   });

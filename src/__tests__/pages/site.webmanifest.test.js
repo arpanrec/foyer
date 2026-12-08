@@ -23,7 +23,7 @@ function createMockRes() {
 }
 
 describe("pages/site.webmanifest", () => {
-  it("writes a manifest json response and triggers a settings config check", async () => {
+  it("writes a manifest json response", async () => {
     getSettings.mockReturnValueOnce({
       title: "My Homepage",
       startUrl: "/start",
@@ -39,7 +39,6 @@ describe("pages/site.webmanifest", () => {
 
     await getServerSideProps({ res });
 
-    expect(checkAndCopyConfig).toHaveBeenCalledWith("settings.yaml");
     expect(res.setHeader).toHaveBeenCalledWith("Content-Type", "application/manifest+json");
     expect(res.end).toHaveBeenCalled();
 

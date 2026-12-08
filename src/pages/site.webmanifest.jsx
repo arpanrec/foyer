@@ -1,9 +1,8 @@
 import { withPageAuth } from "utils/auth";
-import checkAndCopyConfig, { getSettings } from "utils/config/config";
+import { getSettings } from "utils/config/config";
 import themes from "utils/styles/themes";
 
 async function getProps({ res }) {
-  checkAndCopyConfig("settings.yaml");
   const settings = getSettings();
 
   const color = settings.color || "slate";
