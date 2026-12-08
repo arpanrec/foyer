@@ -3,6 +3,7 @@ import { serverSideTranslations } from "next-i18next/pages/serverSideTranslation
 
 import { bookmarksResponse, servicesResponse, widgetsResponse } from "utils/config/api-response";
 import { getSettings } from "utils/config/config";
+import { getConfigErrors } from "utils/config/store";
 import normalizeLanguage from "utils/language";
 import createLogger from "utils/logger";
 
@@ -34,13 +35,16 @@ async function loadDashboardData() {
 }
 
 export async function getDashboardData() {
-  let pending = cache.get(cacheKey);
+  // A config that did not load cleanly is not stored, so neither is the dashboard built from it: the next
+  // request builds it again from the file
+  const configLoaded = getConfigErrors().length === 0;
+  let pending = configLoaded ? cache.get(cacheKey) : null;
   if (!pending) {
     pending = loadDashboardData().catch((error) => {
       if (cache.get(cacheKey) === pending) invalidateDashboardData();
       throw error;
     });
-    cache.put(cacheKey, pending);
+    if (configLoaded) cache.put(cacheKey, pending);
   }
   try {
     return await pending;

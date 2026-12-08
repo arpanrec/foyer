@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { services, bookmarks, widgets, translations, settings, logger } = vi.hoisted(() => ({
+const { services, bookmarks, widgets, translations, settings, configErrors, logger } = vi.hoisted(() => ({
   services: vi.fn(),
   bookmarks: vi.fn(),
   widgets: vi.fn(),
   translations: vi.fn(),
   settings: vi.fn(),
+  configErrors: vi.fn(),
   logger: { error: vi.fn() },
 }));
 vi.mock("utils/config/api-response", () => ({
@@ -14,6 +15,7 @@ vi.mock("utils/config/api-response", () => ({
   widgetsResponse: widgets,
 }));
 vi.mock("utils/config/config", () => ({ getSettings: settings }));
+vi.mock("utils/config/store", () => ({ getConfigErrors: configErrors }));
 vi.mock("next-i18next/pages/serverSideTranslations", () => ({ serverSideTranslations: translations }));
 vi.mock("utils/logger", () => ({ default: () => logger }));
 
@@ -28,6 +30,20 @@ describe("dashboard data snapshot", () => {
     widgets.mockResolvedValue([]);
     translations.mockResolvedValue({ _nextI18Next: { initialLocale: "en" } });
     settings.mockReturnValue({ providers: { privateKey: "secret" }, title: "Dashboard" });
+    configErrors.mockReturnValue([]);
+  });
+
+  it("builds the dashboard again on every request while the config has load errors", async () => {
+    configErrors.mockReturnValue([{ config: "file", name: "Error", reason: "broken" }]);
+
+    await getDashboardData();
+    await getDashboardData();
+    expect(services).toHaveBeenCalledTimes(2);
+
+    configErrors.mockReturnValue([]);
+    await getDashboardData();
+    await getDashboardData();
+    expect(services).toHaveBeenCalledTimes(3);
   });
 
   it("coalesces concurrent discovery and reuses the snapshot for later page loads", async () => {
