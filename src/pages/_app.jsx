@@ -1,3 +1,4 @@
+import PageErrorBoundary from "components/page-error-boundary";
 import SwrCachePersistence from "components/swr-cache-persistence";
 import { SessionProvider } from "next-auth/react";
 import { appWithTranslation } from "next-i18next/pages";
@@ -95,7 +96,9 @@ function MyApp({ Component, pageProps }) {
           <ThemeProvider>
             <SettingsProvider>
               <TabProvider>
-                <Component {...pageProps} />
+                <PageErrorBoundary>
+                  <Component {...pageProps} />
+                </PageErrorBoundary>
               </TabProvider>
             </SettingsProvider>
           </ThemeProvider>
