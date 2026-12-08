@@ -3,6 +3,7 @@ import { Area, AreaChart, ResponsiveContainer, Tooltip, YAxis } from "recharts";
 
 import { yAxisRange } from "./chart";
 import CustomTooltip from "./custom_tooltip";
+import WhenSized from "./when-sized";
 
 class ChartDual extends PureComponent {
   render() {
@@ -11,7 +12,7 @@ class ChartDual extends PureComponent {
 
     return (
       <div className="absolute -top-10 -left-2 h-[calc(100%+3em)] w-[calc(100%+1em)] z-0">
-        <div className="overflow-clip z-10 w-full h-full">
+        <WhenSized className="overflow-clip z-10 w-full h-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={dataPoints} stackOffset={stackOffset ?? "none"}>
               {range && <YAxis hide domain={range} />}
@@ -58,7 +59,7 @@ class ChartDual extends PureComponent {
               />
             </AreaChart>
           </ResponsiveContainer>
-        </div>
+        </WhenSized>
       </div>
     );
   }
