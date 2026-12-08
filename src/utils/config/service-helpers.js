@@ -455,6 +455,7 @@ export function cleanServiceGroups(groups) {
 
           // vikunja
           enableTaskList,
+          url,
 
           // wgeasy
           threshold,
@@ -727,6 +728,7 @@ export function cleanServiceGroups(groups) {
         }
         if (type === "vikunja") {
           if (enableTaskList !== undefined) widget.enableTaskList = !!enableTaskList;
+          if (url) widget.url = url;
         }
         if (type === "prometheusmetric") {
           if (metrics) widget.metrics = metrics;

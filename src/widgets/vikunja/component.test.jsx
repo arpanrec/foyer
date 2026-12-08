@@ -9,7 +9,7 @@ import { expectBlockValue } from "test-utils/widget-assertions";
 const { useWidgetAPI } = vi.hoisted(() => ({ useWidgetAPI: vi.fn() }));
 vi.mock("utils/proxy/use-widget-api", () => ({ default: useWidgetAPI }));
 
-import Component from "./component";
+import Component from "widgets/vikunja/component";
 
 describe("widgets/vikunja/component", () => {
   beforeEach(() => {
@@ -64,5 +64,119 @@ describe("widgets/vikunja/component", () => {
     expectBlockValue(container, "vikunja.tasksOverdue", 1);
     // inProgress => 1
     expectBlockValue(container, "vikunja.tasksInProgress", 1);
+  });
+
+  it("renders clickable task list items pointing to service.href", () => {
+    useWidgetAPI.mockImplementation((_widget, endpoint) => {
+      if (endpoint === "projects") return { data: [{ id: 1 }], error: undefined };
+      if (endpoint === "tasks") {
+        return {
+          data: [
+            { id: 42, title: "Do homework", dueDateIsDefault: false, dueDate: "2020-01-02T00:00:00Z" },
+            { id: 43, title: "Buy groceries", dueDateIsDefault: true, dueDate: "0001-01-01T00:00:00Z" },
+          ],
+          error: undefined,
+        };
+      }
+      return { data: undefined, error: undefined };
+    });
+
+    const { container } = renderWithProviders(
+      <Component
+        service={{
+          href: "https://vikunja.example.com/",
+          widget: { type: "vikunja", enableTaskList: true },
+        }}
+      />,
+      { settings: { hideErrors: false } },
+    );
+
+    const links = container.querySelectorAll("a[href]");
+    expect(links).toHaveLength(2);
+
+    expect(links[0]).toHaveAttribute("href", "https://vikunja.example.com/tasks/42");
+    expect(links[0]).toHaveAttribute("target", "_blank");
+    expect(links[0]).toHaveAttribute("rel", "noopener noreferrer");
+    expect(links[0]).toHaveTextContent("Do homework");
+
+    expect(links[1]).toHaveAttribute("href", "https://vikunja.example.com/tasks/43");
+    expect(links[1]).toHaveTextContent("Buy groceries");
+  });
+
+  it("uses widget.url when service.href is not provided", () => {
+    useWidgetAPI.mockImplementation((_widget, endpoint) => {
+      if (endpoint === "projects") return { data: [{ id: 1 }], error: undefined };
+      if (endpoint === "tasks") {
+        return {
+          data: [{ id: 99, title: "Deploy app", dueDateIsDefault: true, dueDate: "0001-01-01T00:00:00Z" }],
+          error: undefined,
+        };
+      }
+      return { data: undefined, error: undefined };
+    });
+
+    const { container } = renderWithProviders(
+      <Component
+        service={{
+          widget: { type: "vikunja", enableTaskList: true, url: "http://vikunja-instance:3456" },
+        }}
+      />,
+      { settings: { hideErrors: false } },
+    );
+
+    const link = container.querySelector("a[href]");
+    expect(link).toHaveAttribute("href", "http://vikunja-instance:3456/tasks/99");
+  });
+
+  it("respects service.target and settings.target", () => {
+    useWidgetAPI.mockImplementation((_widget, endpoint) => {
+      if (endpoint === "projects") return { data: [{ id: 1 }], error: undefined };
+      if (endpoint === "tasks") {
+        return {
+          data: [{ id: 10, title: "Target test", dueDateIsDefault: true, dueDate: "0001-01-01T00:00:00Z" }],
+          error: undefined,
+        };
+      }
+      return { data: undefined, error: undefined };
+    });
+
+    const { container } = renderWithProviders(
+      <Component
+        service={{
+          href: "https://vikunja.example.com",
+          target: "_self",
+          widget: { type: "vikunja", enableTaskList: true },
+        }}
+      />,
+      { settings: { target: "_top" } },
+    );
+
+    const link = container.querySelector("a[href]");
+    expect(link).toHaveAttribute("target", "_self");
+  });
+
+  it("renders task list items as non-clickable divs when no base URL is configured", () => {
+    useWidgetAPI.mockImplementation((_widget, endpoint) => {
+      if (endpoint === "projects") return { data: [{ id: 1 }], error: undefined };
+      if (endpoint === "tasks") {
+        return {
+          data: [{ id: 7, title: "No link task", dueDateIsDefault: true, dueDate: "0001-01-01T00:00:00Z" }],
+          error: undefined,
+        };
+      }
+      return { data: undefined, error: undefined };
+    });
+
+    const { container } = renderWithProviders(
+      <Component
+        service={{
+          widget: { type: "vikunja", enableTaskList: true },
+        }}
+      />,
+      { settings: { hideErrors: false } },
+    );
+
+    expect(container.querySelector("a[href]")).toBeNull();
+    expect(screen.getByText("No link task")).toBeInTheDocument();
   });
 });
