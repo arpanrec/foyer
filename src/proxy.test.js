@@ -234,16 +234,4 @@ describe("proxy", () => {
 
     expect(res.headers.get("Cache-Control")).toBeNull();
   });
-
-  it("delegates MCP authorization to the API handler", async () => {
-    process.env.FOYER_AUTH_ENABLED = "true";
-    process.env.FOYER_AUTH_SECRET = "secret";
-
-    const proxy = await loadProxy();
-    const res = await proxy(createReq("localhost:3000", "http://localhost:3000/api/mcp"));
-
-    expect(getToken).not.toHaveBeenCalled();
-    expect(NextResponse.next).toHaveBeenCalled();
-    expect(res.type).toBe("next");
-  });
 });

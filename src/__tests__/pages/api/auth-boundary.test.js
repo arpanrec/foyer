@@ -6,7 +6,7 @@ vi.mock("next-auth/jwt", () => ({ getToken: vi.fn(async () => null) }));
 vi.mock("utils/logger", () => ({ default: () => ({ error: vi.fn(), warn: vi.fn(), debug: vi.fn(), info: vi.fn() }) }));
 
 const allRoutes = Object.entries(import.meta.glob("/src/pages/api/**/*.js"));
-const routes = allRoutes.filter(([file]) => !/\/(auth|mcp)\//.test(file) && !file.endsWith("/healthcheck.js"));
+const routes = allRoutes.filter(([file]) => !/\/auth\//.test(file) && !file.endsWith("/healthcheck.js"));
 
 describe("API authentication without middleware", () => {
   beforeEach(() => vi.stubEnv("FOYER_AUTH_ENABLED", "true"));
