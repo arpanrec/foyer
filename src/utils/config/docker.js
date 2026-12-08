@@ -1,8 +1,6 @@
 import { readFileSync } from "fs";
-import path from "path";
 
-import checkAndCopyConfig, { CONF_DIR, substituteEnvironmentVars } from "utils/config/config";
-import { loadYaml } from "utils/config/yaml";
+import { getConfig } from "utils/config/store";
 
 export function getDefaultDockerArgs(platform = process.platform) {
   if (platform !== "win32" && platform !== "darwin") {
@@ -13,12 +11,7 @@ export function getDefaultDockerArgs(platform = process.platform) {
 }
 
 export default function getDockerArguments(server) {
-  checkAndCopyConfig("docker.yaml");
-
-  const configFile = path.join(CONF_DIR, "docker.yaml");
-  const rawConfigData = readFileSync(configFile, "utf8");
-  const configData = substituteEnvironmentVars(rawConfigData);
-  const servers = loadYaml(configData);
+  const servers = getConfig("docker") ?? {};
 
   if (!server) {
     return getDefaultDockerArgs();
@@ -40,9 +33,10 @@ export default function getDockerArguments(server) {
       }
 
       if (servers[server].tls) {
-        res.conn.ca = readFileSync(path.join(CONF_DIR, servers[server].tls.caFile));
-        res.conn.cert = readFileSync(path.join(CONF_DIR, servers[server].tls.certFile));
-        res.conn.key = readFileSync(path.join(CONF_DIR, servers[server].tls.keyFile));
+        // opened as written, so a relative path is read from the working directory
+        res.conn.ca = readFileSync(servers[server].tls.caFile);
+        res.conn.cert = readFileSync(servers[server].tls.certFile);
+        res.conn.key = readFileSync(servers[server].tls.keyFile);
         res.conn.protocol = "https";
       }
 

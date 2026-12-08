@@ -21,7 +21,7 @@ vi.mock("fs", () => ({
   readFileSync: fs.readFileSync,
 }));
 
-vi.mock("utils/config/yaml", () => ({ loadYaml: yaml.load }));
+vi.mock("utils/config/store", () => ({ getConfig: yaml.load }));
 
 vi.mock("utils/config/config", () => ({
   default: checkAndCopyConfig,
@@ -41,7 +41,7 @@ describe("utils/config/docker", () => {
 
     const args = getDockerArguments();
 
-    expect(checkAndCopyConfig).toHaveBeenCalledWith("docker.yaml");
+    expect(yaml.load).toHaveBeenCalledWith("docker");
     // if running on linux, should return socketPath
     if (process.platform !== "win32" && process.platform !== "darwin") {
       expect(args).toEqual({ socketPath: "/var/run/docker.sock" });
