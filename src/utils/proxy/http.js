@@ -9,6 +9,8 @@ import { sanitizeErrorURL } from "./api-helpers";
 import { addCookieToJar, setCookieHeader } from "./cookie-jar";
 
 import createLogger from "utils/logger";
+import { foyerUserAgent } from "utils/proxy/user-agent";
+import { isPublicAddress } from "utils/public-address";
 
 const logger = createLogger("httpProxy");
 
@@ -24,7 +26,8 @@ function addCookieHandler(url, params) {
 
 function handleRequest(requestor, url, params) {
   return new Promise((resolve, reject) => {
-    addCookieHandler(url, params);
+    const useCookieJar = params.useCookieJar !== false;
+    if (useCookieJar) addCookieHandler(url, params);
     if (params?.body) {
       params.headers = params.headers ?? {};
       params.headers["content-length"] = Buffer.byteLength(params.body);
@@ -33,6 +36,11 @@ function handleRequest(requestor, url, params) {
     const request = requestor.request(url, params, (response) => {
       const data = [];
       const contentEncoding = response.headers["content-encoding"]?.trim().toLowerCase();
+
+      // a connection that dies while the body is still arriving would otherwise leave the promise pending
+      response.on("error", (error) => {
+        reject([500, error]);
+      });
 
       let responseContent = response;
       if (contentEncoding === "gzip" || contentEncoding === "deflate") {
@@ -57,7 +65,7 @@ function handleRequest(requestor, url, params) {
       });
 
       responseContent.on("end", () => {
-        addCookieToJar(url, response.headers);
+        if (useCookieJar) addCookieToJar(url, response.headers);
         resolve([response.statusCode, response.headers["content-type"], Buffer.concat(data), response.headers]);
       });
     });
@@ -65,6 +73,13 @@ function handleRequest(requestor, url, params) {
     request.on("error", (error) => {
       reject([500, error]);
     });
+
+    // `timeout` is the Node socket idle timeout in milliseconds. Node only reports it, so it ends the request here.
+    if (params?.timeout) {
+      request.on("timeout", () => {
+        request.destroy(new Error(`No data for ${params.timeout} ms`));
+      });
+    }
 
     if (params?.body) {
       request.write(params.body);
@@ -82,7 +97,7 @@ export function httpRequest(url, params) {
   return handleRequest(http, url, params);
 }
 
-export async function cachedRequest(url, duration = 5, ua = "homepage") {
+export async function cachedRequest(url, duration = 5, ua = foyerUserAgent(url)) {
   const cached = cache.get(url);
 
   if (cached) {
@@ -227,8 +242,27 @@ function homepageDNSLookupFn() {
 const homepageLookup = homepageDNSLookupFn();
 const agentCache = new Map();
 
-function getAgent(protocol, disableIpv6) {
-  const cacheKey = `${protocol}:${disableIpv6 ? "ipv4" : "auto"}`;
+// The same lookup, but a name that resolves to a non-public address fails. The check sits in the connection, so a
+// redirect, a DNS name that points at the local network and a literal IP are all covered.
+const publicLookup = (hostname, options, callback) => {
+  homepageLookup(hostname, options, (err, address, family) => {
+    if (err) {
+      callback(err, address, family);
+      return;
+    }
+    const addresses = Array.isArray(address) ? address.map((a) => (typeof a === "string" ? a : a.address)) : [address];
+    if (!addresses.every((a) => isPublicAddress(a))) {
+      const refused = new Error(`${hostname} is not a public address`);
+      refused.code = "EACCES";
+      callback(refused, address, family);
+      return;
+    }
+    callback(null, address, family);
+  });
+};
+
+function getAgent(protocol, disableIpv6, publicOnly = false) {
+  const cacheKey = `${protocol}:${disableIpv6 ? "ipv4" : "auto"}${publicOnly ? ":public" : ""}`;
   const cachedAgent = agentCache.get(cacheKey);
   if (cachedAgent) {
     return cachedAgent;
@@ -237,7 +271,7 @@ function getAgent(protocol, disableIpv6) {
   const agentOptions = {
     keepAlive: true,
     ...(disableIpv6 ? { family: 4, autoSelectFamily: false } : { autoSelectFamilyAttemptTimeout: 500 }),
-    lookup: homepageLookup,
+    lookup: publicOnly ? publicLookup : homepageLookup,
   };
 
   const agent =
@@ -255,12 +289,12 @@ export async function httpProxy(url, params = {}) {
   let request = null;
   if (constructedUrl.protocol === "https:") {
     request = httpsRequest(constructedUrl, {
-      agent: getAgent(constructedUrl.protocol, disableIpv6),
+      agent: getAgent(constructedUrl.protocol, disableIpv6, params.publicOnly === true),
       ...params,
     });
   } else {
     request = httpRequest(constructedUrl, {
-      agent: getAgent(constructedUrl.protocol, disableIpv6),
+      agent: getAgent(constructedUrl.protocol, disableIpv6, params.publicOnly === true),
       ...params,
     });
   }

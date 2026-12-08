@@ -54,6 +54,8 @@ vi.mock("follow-redirects", async () => {
   function makeRequest() {
     return (url, params, cb) => {
       const req = new EventEmitter();
+      req.destroy = vi.fn();
+      state.lastRequest = req;
       state.lastRequestParams = params;
       state.lastWrittenBody = null;
       req.write = vi.fn((chunk) => {
@@ -69,6 +71,10 @@ vi.mock("follow-redirects", async () => {
 
         const res = new Readable({
           read() {
+            if (state.responseError) {
+              this.destroy(state.responseError);
+              return;
+            }
             this.push(state.response.body);
             this.push(null);
           },
@@ -92,6 +98,11 @@ vi.mock("memory-cache", () => ({
 }));
 
 vi.mock("./cookie-jar", () => cookieJar);
+
+// node:net is replaced above, so the real address check cannot load here
+vi.mock("utils/public-address", () => ({
+  isPublicAddress: (address) => !address.startsWith("10.") && !address.startsWith("127."),
+}));
 
 vi.mock("utils/logger", () => ({
   default: () => logger,
@@ -133,6 +144,17 @@ describe("utils/proxy/http cachedRequest", () => {
 
     expect(data).toEqual({ a: 1 });
     expect(cache.put).toHaveBeenCalledWith("http://example.com/data", { a: 1 }, 1 * 1000 * 60);
+  });
+
+  it("sends the Foyer User-Agent unless the caller gives one", async () => {
+    state.response.body = Buffer.from("{}");
+    const httpMod = await import("./http");
+
+    await httpMod.cachedRequest("http://example.com/default");
+    expect(state.lastRequestParams?.headers).toMatchObject({ "User-Agent": "foyer/dev" });
+
+    await httpMod.cachedRequest("http://example.com/custom", 1, "ua");
+    expect(state.lastRequestParams?.headers).toMatchObject({ "User-Agent": "ua" });
   });
 
   it("falls back to string when cachedRequest cannot parse json", async () => {
@@ -427,6 +449,29 @@ describe("utils/proxy/http httpProxy", () => {
     expect(state.lastAgent).toBe(firstAgent);
   });
 
+  it("ends the request when the socket has been idle for the timeout", async () => {
+    const httpMod = await import("./http");
+
+    await httpMod.httpProxy("http://example.com", { timeout: 1500 });
+    state.lastRequest.emit("timeout");
+
+    expect(state.lastRequest.destroy).toHaveBeenCalledWith(expect.objectContaining({ message: "No data for 1500 ms" }));
+  });
+
+  it("returns an error response when the connection dies while the body arrives", async () => {
+    state.responseError = new Error("connection reset");
+    try {
+      const httpMod = await import("./http");
+
+      const [status, , data] = await httpMod.httpProxy("http://example.com");
+
+      expect(status).toBe(500);
+      expect(data.error.message).toBe("connection reset");
+    } finally {
+      state.responseError = null;
+    }
+  });
+
   it("returns a sanitized error response when the request fails", async () => {
     state.error = Object.assign(new Error("boom"), { code: "EHOSTUNREACH" });
     const httpMod = await import("./http");
@@ -437,5 +482,78 @@ describe("utils/proxy/http httpProxy", () => {
     expect(contentType).toBe("application/json");
     expect(data.error.message).toBe("boom");
     expect(data.error.url).toBe("example.com (see logs for details)");
+  });
+});
+
+describe("utils/proxy/http publicOnly", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    state.error = null;
+    state.lastAgentOptions = null;
+    net.isIP.mockReturnValue(0);
+    vi.resetModules();
+  });
+
+  const getPublicLookup = async () => {
+    const httpMod = await import("./http");
+    await httpMod.httpProxy("http://example.com", { publicOnly: true });
+    return state.lastAgentOptions.lookup;
+  };
+
+  it("lets a host that resolves to a public address connect", async () => {
+    dns.lookup.mockImplementation((_hostname, _options, cb) => cb(null, "93.184.216.34", 4));
+    const lookup = await getPublicLookup();
+    const cb = vi.fn();
+
+    lookup("example.com", {}, cb);
+
+    expect(cb).toHaveBeenCalledWith(null, "93.184.216.34", 4);
+  });
+
+  it("passes a lookup failure on without checking the address", async () => {
+    const failure = Object.assign(new Error("not found"), { code: "ENOTFOUND" });
+    dns.lookup.mockImplementation((_hostname, _options, cb) => cb(failure));
+    dns.resolve4.mockImplementation((_hostname, cb) => cb(failure, []));
+    dns.resolve6.mockImplementation((_hostname, cb) => cb(failure, []));
+    const lookup = await getPublicLookup();
+    const cb = vi.fn();
+
+    lookup("missing.example", {}, cb);
+
+    expect(cb.mock.calls[0]?.[0]).toBe(failure);
+  });
+
+  it("refuses a host that resolves to a local network address", async () => {
+    dns.lookup.mockImplementation((_hostname, _options, cb) => cb(null, "10.0.0.5", 4));
+    const lookup = await getPublicLookup();
+    const cb = vi.fn();
+
+    lookup("internal.example", {}, cb);
+
+    expect(cb.mock.calls[0]?.[0]).toEqual(expect.objectContaining({ code: "EACCES" }));
+  });
+
+  it("refuses when any of several resolved addresses is not public", async () => {
+    dns.lookup.mockImplementation((_hostname, _options, cb) =>
+      cb(null, [
+        { address: "93.184.216.34", family: 4 },
+        { address: "127.0.0.1", family: 4 },
+      ]),
+    );
+    const lookup = await getPublicLookup();
+    const cb = vi.fn();
+
+    lookup("mixed.example", { all: true }, cb);
+
+    expect(cb.mock.calls[0]?.[0]).toEqual(expect.objectContaining({ code: "EACCES" }));
+  });
+
+  it("uses a separate agent from ordinary requests", async () => {
+    const httpMod = await import("./http");
+    await httpMod.httpProxy("http://example.com");
+    const ordinary = state.lastAgent;
+    await httpMod.httpProxy("http://example.com", { publicOnly: true });
+
+    expect(state.lastAgent).not.toBe(ordinary);
   });
 });
