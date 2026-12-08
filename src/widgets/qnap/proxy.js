@@ -1,12 +1,12 @@
 /* eslint no-underscore-dangle: ["error", { "allow": ["_text", "_cdata"] }] */
 
 import cache from "memory-cache";
-import { xml2json } from "xml-js";
 
 import getServiceWidget from "utils/config/service-helpers";
 import createLogger from "utils/logger";
 import { formatApiCall } from "utils/proxy/api-helpers";
 import { httpProxy } from "utils/proxy/http";
+import { xmlToCompact } from "utils/xml";
 
 const proxyName = "qnapProxyHandler";
 const sessionTokenCacheKey = `${proxyName}__sessionToken`;
@@ -27,8 +27,7 @@ async function login(widget, service) {
   });
 
   try {
-    const dataDecoded = xml2json(data.toString(), { compact: true });
-    const jsonData = JSON.parse(dataDecoded);
+    const jsonData = xmlToCompact(data.toString());
     const token = jsonData.QDocRoot.authSid._cdata;
     cache.put(`${sessionTokenCacheKey}.${service}`, token);
     return { token };
@@ -57,7 +56,7 @@ async function apiCall(widget, endpoint, service) {
     return { status, contentType, data: null, responseHeaders };
   }
 
-  let dataDecoded = JSON.parse(xml2json(data.toString(), { compact: true }).toString());
+  let dataDecoded = xmlToCompact(data.toString());
 
   if (dataDecoded.QDocRoot.authPassed._cdata === "0") {
     logger.error("QNAP API rejected the request, attempting to obtain new session token");
@@ -70,7 +69,7 @@ async function apiCall(widget, endpoint, service) {
       return { status, contentType, data: null, responseHeaders };
     }
 
-    dataDecoded = JSON.parse(xml2json(data.toString(), { compact: true }).toString());
+    dataDecoded = xmlToCompact(data.toString());
   }
 
   return { status, contentType, data: dataDecoded, responseHeaders };
