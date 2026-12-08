@@ -83,11 +83,11 @@ export async function containersFromConfig(server) {
   return new Set(matching.map((ref) => ref.container));
 }
 
-// homepage.foo -> foo, homepage.instance.<this instance>.foo -> foo, another instance -> null
+// foyer.foo -> foo, foyer.instance.<this instance>.foo -> foo, another instance -> null
 export function homepageLabelValue(label, instanceName) {
-  if (!label.startsWith("homepage.")) return null;
+  if (!label.startsWith("foyer.")) return null;
 
-  const value = label.replace("homepage.", "");
+  const value = label.replace("foyer.", "");
   if (!value.startsWith("instance.")) return value;
   if (instanceName && value.startsWith(`instance.${instanceName}.`)) {
     return value.replace(`instance.${instanceName}.`, "");

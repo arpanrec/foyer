@@ -143,9 +143,9 @@ describe("pages/api/docker/statuses", () => {
   });
 
   it("includes containers discovered through homepage labels", async () => {
-    hasHomepageLabels.mockImplementation((labels) => labels?.["homepage.name"] !== undefined);
+    hasHomepageLabels.mockImplementation((labels) => labels?.["foyer.name"] !== undefined);
     state.containers = [
-      { Names: ["/labelled"], State: "running", Status: "Up", Labels: { "homepage.name": "App" } },
+      { Names: ["/labelled"], State: "running", Status: "Up", Labels: { "foyer.name": "App" } },
       { Names: ["/unlabelled"], State: "running", Status: "Up", Labels: {} },
     ];
 
@@ -202,12 +202,12 @@ describe("pages/api/docker/statuses", () => {
 
   it("includes swarm services discovered through homepage labels", async () => {
     state.dockerArgs.swarm = true;
-    hasHomepageLabels.mockImplementation((labels) => labels?.["homepage.name"] !== undefined);
+    hasHomepageLabels.mockImplementation((labels) => labels?.["foyer.name"] !== undefined);
     state.containers = [];
     state.docker.listServices.mockResolvedValue([
       {
         ID: "sid",
-        Spec: { Name: "api", Labels: { "homepage.name": "Api" }, Mode: { Replicated: { Replicas: "1" } } },
+        Spec: { Name: "api", Labels: { "foyer.name": "Api" }, Mode: { Replicated: { Replicas: "1" } } },
       },
     ]);
     state.docker.listTasks.mockResolvedValue([{ ServiceID: "sid", Status: {} }]);

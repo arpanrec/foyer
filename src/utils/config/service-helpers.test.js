@@ -179,10 +179,10 @@ describe("utils/config/service-helpers", () => {
     const mod = await import("./service-helpers");
 
     expect(mod.homepageLabelValue("com.docker.compose.project", "foo")).toBeNull();
-    expect(mod.homepageLabelValue("homepage.name", undefined)).toBe("name");
-    expect(mod.homepageLabelValue("homepage.instance.foo.name", "foo")).toBe("name");
-    expect(mod.homepageLabelValue("homepage.instance.bar.name", "foo")).toBeNull();
-    expect(mod.homepageLabelValue("homepage.instance.bar.name", undefined)).toBeNull();
+    expect(mod.homepageLabelValue("foyer.name", undefined)).toBe("name");
+    expect(mod.homepageLabelValue("foyer.instance.foo.name", "foo")).toBe("name");
+    expect(mod.homepageLabelValue("foyer.instance.bar.name", "foo")).toBeNull();
+    expect(mod.homepageLabelValue("foyer.instance.bar.name", undefined)).toBeNull();
   });
 
   it("hasHomepageLabels reports whether a container opts in for this instance", async () => {
@@ -191,16 +191,16 @@ describe("utils/config/service-helpers", () => {
     expect(mod.hasHomepageLabels(undefined, "foo")).toBe(false);
     expect(mod.hasHomepageLabels({}, "foo")).toBe(false);
     expect(mod.hasHomepageLabels({ "com.docker.compose.project": "x" }, "foo")).toBe(false);
-    expect(mod.hasHomepageLabels({ "homepage.name": "X" }, undefined)).toBe(true);
-    expect(mod.hasHomepageLabels({ "homepage.instance.foo.name": "X" }, "foo")).toBe(true);
-    expect(mod.hasHomepageLabels({ "homepage.instance.bar.name": "X" }, "foo")).toBe(false);
+    expect(mod.hasHomepageLabels({ "foyer.name": "X" }, undefined)).toBe(true);
+    expect(mod.hasHomepageLabels({ "foyer.instance.foo.name": "X" }, "foo")).toBe(true);
+    expect(mod.hasHomepageLabels({ "foyer.instance.bar.name": "X" }, "foo")).toBe(false);
   });
 
   it("servicesFromDocker skips containers without labels instead of failing the whole server", async () => {
     state.dockerYaml = { "docker-local": {} };
     state.dockerContainersByServer["docker-local"] = [
       { Names: ["/nolabels"] },
-      { Names: ["/labelled"], Labels: { "homepage.group": "G", "homepage.name": "Svc" } },
+      { Names: ["/labelled"], Labels: { "foyer.group": "G", "foyer.name": "Svc" } },
     ];
 
     const mod = await import("./service-helpers");
@@ -601,8 +601,8 @@ describe("utils/config/service-helpers", () => {
       {
         Names: ["/c1"],
         Labels: {
-          "homepage.group": "G",
-          "homepage.name": "S",
+          "foyer.group": "G",
+          "foyer.name": "S",
         },
       },
     ];
@@ -671,19 +671,19 @@ describe("utils/config/service-helpers", () => {
       {
         Names: ["/c1"],
         Labels: {
-          "homepage.group": "G",
-          "homepage.name": "Svc",
-          "homepage.href": "http://svc",
-          "homepage.widget.version": "3",
-          "homepage.instance.foo.description": "Desc",
-          "homepage.instance.bar.description": "Ignore",
+          "foyer.group": "G",
+          "foyer.name": "Svc",
+          "foyer.href": "http://svc",
+          "foyer.widget.version": "3",
+          "foyer.instance.foo.description": "Desc",
+          "foyer.instance.bar.description": "Ignore",
         },
       },
       // Missing required labels -> should be skipped with an error.
       {
         Names: ["/bad"],
         Labels: {
-          "homepage.group": "G",
+          "foyer.group": "G",
         },
       },
     ];
@@ -694,9 +694,9 @@ describe("utils/config/service-helpers", () => {
         Spec: {
           Name: "swarm1",
           Labels: {
-            "homepage.group": "G2",
-            "homepage.name": "SwarmSvc",
-            "homepage.widgets[0].version": "2",
+            "foyer.group": "G2",
+            "foyer.name": "SwarmSvc",
+            "foyer.widgets[0].version": "2",
           },
         },
       },
@@ -746,7 +746,7 @@ describe("utils/config/service-helpers", () => {
       throw new Error("boom");
     });
 
-    state.dockerContainers = [{ Names: ["/c1"], Labels: { "homepage.group": "G", "homepage.name": "Svc" } }];
+    state.dockerContainers = [{ Names: ["/c1"], Labels: { "foyer.group": "G", "foyer.name": "Svc" } }];
 
     const mod = await import("./service-helpers");
     const discoveredGroups = await mod.servicesFromDocker();

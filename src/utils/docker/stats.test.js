@@ -90,8 +90,8 @@ describe("utils/docker/stats", () => {
   });
 
   it("includes containers discovered through homepage labels", async () => {
-    hasHomepageLabels.mockImplementation((labels) => labels?.["homepage.name"] !== undefined);
-    state.containers = [{ Names: ["/labelled"], Id: "cid1", State: "running", Labels: { "homepage.name": "App" } }];
+    hasHomepageLabels.mockImplementation((labels) => labels?.["foyer.name"] !== undefined);
+    state.containers = [{ Names: ["/labelled"], Id: "cid1", State: "running", Labels: { "foyer.name": "App" } }];
     state.statsById.cid1 = rawStats();
 
     expect(Object.keys((await getDockerStats("local")).stats)).toEqual(["labelled"]);
