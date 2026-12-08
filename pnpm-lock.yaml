@@ -119,9 +119,6 @@ importers:
       ws:
         specifier: ^8.23.0
         version: 8.23.1
-      xml-js:
-        specifier: ^1.6.11
-        version: 1.6.11
     devDependencies:
       '@tailwindcss/forms':
         specifier: ^0.5.11
@@ -3883,10 +3880,6 @@ packages:
         optional: true
       utf-8-validate:
         optional: true
-
-  xml-js@1.6.11:
-    resolution: {integrity: sha512-7rVi2KMfwfWFl+GpPg6m80IVMWXLRjO+PxTq7V2CDhoGak0wzYzFgUY2m4XJ47OGdXd8eLE8EmwfAmdjw7lC1g==}
-    hasBin: true
 
   xml-name-validator@5.0.0:
     resolution: {integrity: sha512-EvGK8EJ3DhaHfbRlETOWAS5pO9MZITeauHKJyb8wyajUfQUenkIg2MvLDTZ4T/TgIcm3HU0TFBgWWboAZ30UHg==}
@@ -7805,10 +7798,6 @@ snapshots:
   wrappy@1.0.2: {}
 
   ws@8.23.1: {}
-
-  xml-js@1.6.11:
-    dependencies:
-      sax: 1.6.1
 
   xml-name-validator@5.0.0: {}
 
