@@ -57,7 +57,7 @@ async function loginOrRefresh(widget, service, forceNew = false) {
     username: widget.username,
     password: widget.password,
     clientKind: "native",
-    deviceLabel: "Homepage",
+    deviceLabel: "Foyer",
   });
 }
 
