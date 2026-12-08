@@ -697,7 +697,8 @@ export function cleanServiceGroups(groups) {
           if (tuner !== undefined) widget.tuner = tuner;
         }
         if (type === "healthchecks") {
-          if (uuid !== undefined) widget.uuid = uuid;
+          // the uuid is the check's ping key; the proxy reads it from the full config
+          if (uuid) widget.hasUuid = true;
         }
         if (type === "speedtest") {
           if (bitratePrecision !== undefined) {

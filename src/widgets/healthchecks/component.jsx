@@ -63,7 +63,7 @@ export default function Component({ service }) {
     );
   }
 
-  const hasUuid = !!widget?.uuid;
+  const hasUuid = !!widget?.hasUuid;
 
   const { upCount, downCount } = countStatus(data);
 

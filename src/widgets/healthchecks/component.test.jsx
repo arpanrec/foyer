@@ -9,7 +9,7 @@ import { expectBlockValue } from "test-utils/widget-assertions";
 const { useWidgetAPI } = vi.hoisted(() => ({ useWidgetAPI: vi.fn() }));
 vi.mock("utils/proxy/use-widget-api", () => ({ default: useWidgetAPI }));
 
-import Component from "./component";
+import Component from "widgets/healthchecks/component";
 
 describe("widgets/healthchecks/component", () => {
   beforeEach(() => {
@@ -40,7 +40,7 @@ describe("widgets/healthchecks/component", () => {
     expect(screen.getByText("nope")).toBeInTheDocument();
   });
 
-  it("renders up/down counts when widget.uuid is not set", () => {
+  it("renders up/down counts when widget.hasUuid is not set", () => {
     useWidgetAPI.mockReturnValue({
       data: {
         checks: [{ status: "up" }, { status: "down" }, { status: "up" }, { status: "paused" }],
@@ -58,14 +58,14 @@ describe("widgets/healthchecks/component", () => {
     expectBlockValue(container, "healthchecks.down", 1);
   });
 
-  it("renders status and never when widget.uuid is set but last_ping is missing", () => {
+  it("renders status and never when widget.hasUuid is set but last_ping is missing", () => {
     useWidgetAPI.mockReturnValue({
       data: { status: "up", last_ping: null, checks: [] },
       error: undefined,
     });
 
     const { container } = renderWithProviders(
-      <Component service={{ widget: { type: "healthchecks", url: "http://x", uuid: "abc" } }} />,
+      <Component service={{ widget: { type: "healthchecks", url: "http://x", hasUuid: true } }} />,
       { settings: { hideErrors: false } },
     );
 
