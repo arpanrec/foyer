@@ -1,17 +1,30 @@
+import { accessSync, constants, mkdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { format as utilFormat } from "node:util";
 
 import winston from "winston";
 
-import checkAndCopyConfig, { CONF_DIR, getSettings } from "utils/config/config";
+import { errorMessage } from "utils/error";
+import { dataDir } from "utils/env";
 
-let winstonLogger;
+export const LOG_FILE = "foyer.log";
+
+// Kept on globalThis: instrumentation and each route bundle get their own copy of this module, and one process must
+// hold a single File transport, or several would rotate foyer.log on their own
+const LOGGER_KEY = Symbol.for("foyer.logger");
+
+// logs in FOYER_DATA_DIR
+export function logDir() {
+  return join(dataDir(), "logs");
+}
 
 function combineMessageAndSplat() {
   return {
-    transform: (info, opts) => {
+    transform: (info, _opts) => {
       // combine message and args if any
 
-      info.message = utilFormat(info.message, ...(info[Symbol.for("splat")] || []));
+      const splat = info[Symbol.for("splat")];
+      info.message = utilFormat(info.message, ...(Array.isArray(splat) ? splat : []));
       return info;
     },
   };
@@ -38,10 +51,7 @@ function getConsoleLogger() {
   });
 }
 
-function getFileLogger() {
-  const settings = getSettings();
-  const logpath = settings.logpath || CONF_DIR;
-
+function getFileLogger(dir) {
   return new winston.transports.File({
     format: winston.format.combine(
       winston.format.errors({ stack: true, cause: true }),
@@ -49,7 +59,7 @@ function getFileLogger() {
       winston.format.timestamp(),
       winston.format.printf(messageFormatter),
     ),
-    filename: `${logpath}/logs/homepage.log`,
+    filename: join(dir, LOG_FILE),
     maxsize: 10 * 1024 * 1024,
     maxFiles: 5,
     tailable: true,
@@ -58,55 +68,138 @@ function getFileLogger() {
   });
 }
 
-function init() {
-  checkAndCopyConfig("settings.yaml");
-  const configuredTargets = process.env.LOG_TARGETS || "both";
-  const loggingTransports = [];
+const DEFAULT_LEVEL = "info";
+const LOG_TARGETS = ["both", "stdout", "file"];
 
-  switch (configuredTargets) {
-    case "both":
-      loggingTransports.push(getConsoleLogger(), getFileLogger());
-      break;
-    case "stdout":
-      loggingTransports.push(getConsoleLogger());
-      break;
-    case "file":
-      loggingTransports.push(getFileLogger());
-      break;
-    default:
-      loggingTransports.push(getConsoleLogger(), getFileLogger());
+function isLogTarget(value) {
+  return LOG_TARGETS.includes(value);
+}
+
+// Throws when foyer.log cannot be written. winston only reports a failed open of the file to its debug output, so a
+// foyer.log that is not writable (left by another user, or a folder of that name) would drop every message. Any
+// writable target that is not a folder passes, such as a named pipe read by a log shipper or a link to /dev/stderr.
+function checkLogFile(dir) {
+  mkdirSync(dir, { recursive: true });
+  // mkdirSync succeeds on a folder that exists, whether or not this user can write to it
+  accessSync(dir, constants.W_OK);
+  const file = join(dir, LOG_FILE);
+  let stats;
+  try {
+    stats = statSync(file);
+  } catch (e) {
+    if (e?.code === "ENOENT") return;
+    throw e;
+  }
+  if (stats.isDirectory()) throw new Error(`${file} is a folder`);
+  accessSync(file, constants.W_OK);
+}
+
+function init() {
+  // The logger has to start whatever these hold: a bad value is replaced by its default with a warning, since an
+  // unknown level would silence every message, the error that stops the server at startup included
+  const warnings = [];
+
+  const rawTargets = process.env["LOG_TARGETS"]?.trim().toLowerCase() || "both";
+  let targets = "both";
+  if (isLogTarget(rawTargets)) {
+    targets = rawTargets;
+  } else {
+    warnings.push([
+      "Unknown LOG_TARGETS %s, logging to both: use %s",
+      process.env["LOG_TARGETS"],
+      LOG_TARGETS.join(", "),
+    ]);
+  }
+  const toConsole = targets !== "file";
+  const toFile = targets !== "stdout";
+
+  const rawLevel = process.env["LOG_LEVEL"]?.trim().toLowerCase() || DEFAULT_LEVEL;
+  let level = DEFAULT_LEVEL;
+  if (Object.hasOwn(winston.config.npm.levels, rawLevel)) {
+    level = rawLevel;
+  } else {
+    warnings.push([
+      "Unknown LOG_LEVEL %s, using %s: use %s",
+      process.env["LOG_LEVEL"],
+      DEFAULT_LEVEL,
+      Object.keys(winston.config.npm.levels).join(", "),
+    ]);
   }
 
-  winstonLogger = winston.createLogger({
-    level: process.env.LOG_LEVEL || "info",
-    transports: loggingTransports,
+  // a log file that cannot be written leaves the console as the only target, so the server still starts
+  const dir = logDir();
+  let fileError;
+  if (toFile) {
+    try {
+      checkLogFile(dir);
+    } catch (e) {
+      fileError = errorMessage(e) ?? String(e);
+    }
+  }
+
+  const fileTransport = toFile && !fileError ? getFileLogger(dir) : undefined;
+  const loggingTransports = [];
+  if (toConsole || fileError) loggingTransports.push(getConsoleLogger());
+  if (fileTransport) loggingTransports.push(fileTransport);
+
+  const logger = winston.createLogger({ level, transports: loggingTransports });
+  for (const [message, ...args] of warnings) logger.warn(message, ...args);
+  if (fileError) {
+    logger.warn("Cannot write %s to %s, logging to the console only: %s", LOG_FILE, dir, fileError);
+  }
+
+  // winston re-emits transport errors on the logger, such as a failed stat of foyer.log, and an error event nobody
+  // listens to would crash the server. A log file that fails this way falls back to the console.
+  let fileFailed = false;
+  logger.on("error", (e, transport) => {
+    if (fileFailed || !fileTransport || transport !== fileTransport) return;
+    fileFailed = true;
+    logger.remove(fileTransport);
+    if (!toConsole) logger.add(getConsoleLogger());
+    logger.warn("Cannot write %s to %s, logging to the console only: %s", LOG_FILE, dir, errorMessage(e) ?? String(e));
   });
 
   // patch the console log mechanism to use our logger
   const consoleMethods = ["log", "debug", "info", "warn", "error"];
   consoleMethods.forEach((method) => {
     // workaround for https://github.com/winstonjs/winston/issues/1591
-    switch (method) {
-      case "log":
-        console[method] = winstonLogger.info.bind(winstonLogger);
-        break;
-      default:
-        console[method] = winstonLogger[method].bind(winstonLogger);
-        break;
-    }
+    const level = method === "log" ? "info" : method;
+    const log = logger[level].bind(logger);
+    console[method] = (...args) => {
+      // Next.js prints blank separator lines, such as the one after its startup banner, which would log as
+      // empty timestamped lines
+      if (args.every((arg) => arg === "")) return;
+      log(...args);
+    };
   });
+
+  return logger;
 }
 
-const loggers = {};
+const CLOSE_TIMEOUT_MS = 2000;
+
+// Ends the logger and waits until its transports have written everything, for a process that is about to exit
+export async function closeLogger() {
+  const logger = globalThis[LOGGER_KEY]?.logger;
+  if (!logger) return;
+
+  const finished = Promise.all(
+    logger.transports.map((transport) => new Promise((resolve) => transport.once("finish", () => resolve()))),
+  );
+  logger.end();
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(resolve, CLOSE_TIMEOUT_MS);
+    timer.unref();
+  });
+  await Promise.race([finished, timeout]);
+  clearTimeout(timer);
+}
 
 export default function createLogger(label) {
-  if (!winstonLogger) {
-    init();
-  }
+  const state = (globalThis[LOGGER_KEY] ??= { logger: init(), children: {} });
 
-  if (!loggers[label]) {
-    loggers[label] = winstonLogger.child({ label });
-  }
+  state.children[label] ??= state.logger.child({ label });
 
-  return loggers[label];
+  return state.children[label];
 }

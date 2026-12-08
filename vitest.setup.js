@@ -1,7 +1,11 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import "@testing-library/jest-dom/vitest";
 
 import { cleanup } from "@testing-library/react";
-import { afterEach, vi } from "vitest";
+import { afterAll, afterEach, vi } from "vitest";
 
 afterEach(() => {
   // Node-environment tests shouldn't require jsdom; guard cleanup accordingly.
@@ -9,6 +13,14 @@ afterEach(() => {
 });
 
 process.env.FOYER_ALLOWED_HOSTS = "*";
+// Tests log to the console only, and anything written to disk goes under a folder of its own per test file
+process.env.LOG_TARGETS = "stdout";
+const dataDir = mkdtempSync(join(tmpdir(), "foyer-test-"));
+process.env.FOYER_DATA_DIR = dataDir;
+
+afterAll(() => {
+  rmSync(dataDir, { recursive: true, force: true });
+});
 
 // Avoid NextAuth client-side fetches during unit tests.
 vi.mock("next-auth/react", () => ({

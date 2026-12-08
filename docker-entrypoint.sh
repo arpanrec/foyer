@@ -40,21 +40,6 @@ else
   echo "/app/config does not exist; skipping ownership check"
 fi
 
-# Ensure /app/config/logs exists and is owned
-if [ "$PUID" = "0" ]; then
-  echo "Skipping ownership changes for /app/config/logs"
-elif [ -n "$PUID" ] && [ -n "$PGID" ]; then
-  mkdir -p /app/config/logs 2>/dev/null || true
-  if [ -d /app/config/logs ]; then
-    LOG_UID=$(stat -c %u /app/config/logs)
-    LOG_GID=$(stat -c %g /app/config/logs)
-    if [ "$LOG_UID" -ne "$PUID" ] || [ "$LOG_GID" -ne "$PGID" ]; then
-      echo "Fixing ownership of /app/config/logs"
-      chown -R "$PUID:$PGID" /app/config/logs 2>/dev/null || echo "Warning: Could not chown /app/config/logs"
-    fi
-  fi
-fi
-
 if [ -d /app/.next ]; then
   CURRENT_UID=$(stat -c %u /app/.next)
   CURRENT_GID=$(stat -c %g /app/.next)
