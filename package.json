@@ -1,6 +1,6 @@
 {
-  "name": "homepage",
-  "version": "2.9.1",
+  "name": "@arpanrec/foyer",
+  "version": "0.0.6",
   "private": true,
   "scripts": {
     "preinstall": "npx only-allow pnpm",

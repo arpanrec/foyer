@@ -43,6 +43,10 @@ next-env.d.ts
 # homepage
 /config
 
+# foyer
+/foyer.config.*
+foyer.log
+
 # IDEs
 /.idea/
 
