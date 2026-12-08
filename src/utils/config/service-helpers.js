@@ -1,13 +1,10 @@
-import { promises as fs } from "fs";
-import path from "path";
-
 import Docker from "dockerode";
 
-import checkAndCopyConfig, { CONF_DIR, getSettings, substituteEnvironmentVars } from "utils/config/config";
+import { getSettings } from "utils/config/config";
 import getDockerArguments from "utils/config/docker";
 import { getKubeConfig } from "utils/config/kubernetes";
 import * as shvl from "utils/config/shvl";
-import { loadYaml } from "utils/config/yaml";
+import { getConfig } from "utils/config/store";
 import kubernetes from "utils/kubernetes/export";
 import createLogger from "utils/logger";
 import { parseVersionForUrl } from "utils/proxy/api-helpers";
@@ -51,13 +48,7 @@ function parseServicesToGroups(services) {
 }
 
 export async function servicesFromConfig() {
-  checkAndCopyConfig("services.yaml");
-
-  const servicesYaml = path.join(CONF_DIR, "services.yaml");
-  const rawFileContents = await fs.readFile(servicesYaml, "utf8");
-  const fileContents = substituteEnvironmentVars(rawFileContents);
-  const services = loadYaml(fileContents);
-  return parseServicesToGroups(services);
+  return parseServicesToGroups(getConfig("services"));
 }
 
 function flattenServices(groups, services = []) {
@@ -101,12 +92,7 @@ export function hasHomepageLabels(labels, instanceName) {
 }
 
 export async function servicesFromDocker() {
-  checkAndCopyConfig("docker.yaml");
-
-  const dockerYaml = path.join(CONF_DIR, "docker.yaml");
-  const rawDockerFileContents = await fs.readFile(dockerYaml, "utf8");
-  const dockerFileContents = substituteEnvironmentVars(rawDockerFileContents);
-  const servers = loadYaml(dockerFileContents);
+  const servers = getConfig("docker");
 
   if (!servers) {
     return [];
@@ -147,7 +133,7 @@ export async function servicesFromDocker() {
                 type: "service",
               };
             }
-            let substitutedVal = substituteEnvironmentVars(containerLabels[label]);
+            let substitutedVal = containerLabels[label];
             if (value === "widget.version" || /^widgets\[\d+\]\.version$/.test(value)) {
               substitutedVal = parseVersionForUrl(substitutedVal);
             }
@@ -205,8 +191,6 @@ export async function servicesFromDocker() {
 
 export async function servicesFromKubernetes() {
   const { instanceName } = getSettings();
-
-  checkAndCopyConfig("kubernetes.yaml");
 
   try {
     const kc = getKubeConfig();
