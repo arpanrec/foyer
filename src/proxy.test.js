@@ -2,14 +2,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { NextResponse, getToken } = vi.hoisted(() => ({
   NextResponse: {
-    json: vi.fn((body, init) => ({ type: "json", body, init, headers: new Headers() })),
+    json: vi.fn((body, init) => ({ type: "json", body, init, status: init?.status, headers: new Headers() })),
     next: vi.fn(() => ({ type: "next", headers: new Headers() })),
     redirect: vi.fn((url) => ({ type: "redirect", url, headers: new Headers() })),
   },
   getToken: vi.fn(),
 }));
 
+const { logger } = vi.hoisted(() => ({ logger: { error: vi.fn(), debug: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
+
 vi.mock("next/server", () => ({ NextResponse }));
+vi.mock("utils/logger", () => ({ default: () => logger }));
 vi.mock("next-auth/jwt", () => ({ getToken }));
 
 async function loadProxy() {
@@ -32,17 +35,15 @@ function createReq(host = "localhost:3000", url = "http://localhost:3000/", head
 
 describe("proxy", () => {
   const originalEnv = process.env;
-  const originalConsoleError = console.error;
 
   beforeEach(() => {
     vi.clearAllMocks();
     process.env = { ...originalEnv };
-    delete process.env.FOYER_ALLOWED_HOSTS;
-    console.error = originalConsoleError;
+    delete process.env["FOYER_ALLOWED_HOSTS"];
   });
 
   it("allows requests for default localhost hosts when auth is disabled", async () => {
-    process.env.PORT = "3000";
+    process.env["PORT"] = "3000";
 
     const proxy = await loadProxy();
     const res = await proxy(createReq("localhost:3000"));
@@ -52,24 +53,24 @@ describe("proxy", () => {
   });
 
   it("blocks requests when host is not allowed", async () => {
-    process.env.PORT = "3000";
+    process.env["PORT"] = "3000";
     const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-
     const proxy = await loadProxy();
     const res = await proxy(createReq("evil.com"));
 
-    expect(errSpy).toHaveBeenCalled();
+    expect(errSpy).toHaveBeenCalledWith(expect.stringContaining("Host validation failed for: evil.com"));
+    errSpy.mockRestore();
     expect(NextResponse.json).toHaveBeenCalledWith(
       { error: "Host validation failed. See logs for more details." },
       { status: 400 },
     );
     expect(getToken).not.toHaveBeenCalled();
     expect(res.type).toBe("json");
-    expect(res.init.status).toBe(400);
+    expect(res.status).toBe(400);
   });
 
   it("allows requests when FOYER_ALLOWED_HOSTS is '*'", async () => {
-    process.env.FOYER_ALLOWED_HOSTS = "*";
+    process.env["FOYER_ALLOWED_HOSTS"] = "*";
 
     const proxy = await loadProxy();
     const res = await proxy(createReq("anything.example"));
@@ -79,8 +80,8 @@ describe("proxy", () => {
   });
 
   it("allows requests when host is included in FOYER_ALLOWED_HOSTS", async () => {
-    process.env.PORT = "3000";
-    process.env.FOYER_ALLOWED_HOSTS = "example.com:3000,other:3000";
+    process.env["PORT"] = "3000";
+    process.env["FOYER_ALLOWED_HOSTS"] = "example.com:3000,other:3000";
 
     const proxy = await loadProxy();
     const res = await proxy(createReq("example.com:3000", "http://example.com:3000/"));
@@ -90,8 +91,8 @@ describe("proxy", () => {
   });
 
   it("allows healthcheck requests without auth when host is allowed", async () => {
-    process.env.FOYER_AUTH_ENABLED = "true";
-    process.env.FOYER_AUTH_SECRET = "secret";
+    process.env["FOYER_AUTH_ENABLED"] = "true";
+    process.env["FOYER_AUTH_SECRET"] = "secret";
 
     const proxy = await loadProxy();
     const res = await proxy(createReq("localhost:3000", "http://localhost:3000/api/healthcheck"));
@@ -102,8 +103,8 @@ describe("proxy", () => {
   });
 
   it("allows custom CSS without auth so it can style the signin page", async () => {
-    process.env.FOYER_AUTH_ENABLED = "true";
-    process.env.FOYER_AUTH_SECRET = "secret";
+    process.env["FOYER_AUTH_ENABLED"] = "true";
+    process.env["FOYER_AUTH_SECRET"] = "secret";
 
     const proxy = await loadProxy();
     const res = await proxy(createReq("localhost:3000", "http://localhost:3000/api/config/custom.css"));
@@ -114,8 +115,8 @@ describe("proxy", () => {
   });
 
   it("continues to require auth for custom JavaScript", async () => {
-    process.env.FOYER_AUTH_ENABLED = "true";
-    process.env.FOYER_AUTH_SECRET = "secret";
+    process.env["FOYER_AUTH_ENABLED"] = "true";
+    process.env["FOYER_AUTH_SECRET"] = "secret";
 
     getToken.mockResolvedValueOnce(null);
 
@@ -127,7 +128,7 @@ describe("proxy", () => {
   });
 
   it.each(["false", "0", "no", "off", ""])("treats FOYER_AUTH_ENABLED=%j as disabled", async (value) => {
-    process.env.FOYER_AUTH_ENABLED = value;
+    process.env["FOYER_AUTH_ENABLED"] = value;
 
     const proxy = await loadProxy();
     const res = await proxy(createReq("localhost:3000", "http://localhost:3000/some"));
@@ -137,16 +138,16 @@ describe("proxy", () => {
   });
 
   it.each([
-    ["NEXTAUTH_URL", "https://homepage.example", true],
-    ["NEXTAUTH_URL", "HTTPS://homepage.example", true],
-    ["NEXTAUTH_URL", "  https://homepage.example  ", true],
-    ["NEXTAUTH_URL", "HTTP://homepage.example", false],
-    ["FOYER_EXTERNAL_URL", "HTTPS://homepage.example", true],
-    ["FOYER_EXTERNAL_URL", "  https://homepage.example  ", true],
-    ["FOYER_EXTERNAL_URL", "homepage.example", false],
+    ["NEXTAUTH_URL", "https://foyer.example", true],
+    ["NEXTAUTH_URL", "HTTPS://foyer.example", true],
+    ["NEXTAUTH_URL", "  https://foyer.example  ", true],
+    ["NEXTAUTH_URL", "HTTP://foyer.example", false],
+    ["FOYER_EXTERNAL_URL", "HTTPS://foyer.example", true],
+    ["FOYER_EXTERNAL_URL", "  https://foyer.example  ", true],
+    ["FOYER_EXTERNAL_URL", "foyer.example", false],
   ])("reads the session cookie NextAuth sets when %s is %j", async (variable, url, secure) => {
-    process.env.FOYER_AUTH_ENABLED = "true";
-    process.env.FOYER_AUTH_SECRET = "secret";
+    process.env["FOYER_AUTH_ENABLED"] = "true";
+    process.env["FOYER_AUTH_SECRET"] = "secret";
     delete process.env.NEXTAUTH_URL;
     process.env[variable] = url;
 
@@ -160,8 +161,8 @@ describe("proxy", () => {
   });
 
   it("redirects to signin when auth is enabled and no token is present", async () => {
-    process.env.FOYER_AUTH_ENABLED = "true";
-    process.env.FOYER_AUTH_SECRET = "secret";
+    process.env["FOYER_AUTH_ENABLED"] = "true";
+    process.env["FOYER_AUTH_SECRET"] = "secret";
 
     getToken.mockResolvedValueOnce(null);
 
@@ -179,8 +180,8 @@ describe("proxy", () => {
   });
 
   it("preserves the requested path and query as the callback url", async () => {
-    process.env.FOYER_AUTH_ENABLED = "true";
-    process.env.FOYER_AUTH_SECRET = "secret";
+    process.env["FOYER_AUTH_ENABLED"] = "true";
+    process.env["FOYER_AUTH_SECRET"] = "secret";
 
     getToken.mockResolvedValueOnce(null);
 
@@ -191,8 +192,8 @@ describe("proxy", () => {
   });
 
   it("allows requests when auth is enabled and a token is present", async () => {
-    process.env.FOYER_AUTH_ENABLED = "true";
-    process.env.FOYER_AUTH_SECRET = "secret";
+    process.env["FOYER_AUTH_ENABLED"] = "true";
+    process.env["FOYER_AUTH_SECRET"] = "secret";
 
     getToken.mockResolvedValueOnce({ sub: "user" });
 
@@ -204,8 +205,8 @@ describe("proxy", () => {
   });
 
   it("marks responses private so shared caches cannot store them when auth is enabled", async () => {
-    process.env.FOYER_AUTH_ENABLED = "true";
-    process.env.FOYER_AUTH_SECRET = "secret";
+    process.env["FOYER_AUTH_ENABLED"] = "true";
+    process.env["FOYER_AUTH_SECRET"] = "secret";
 
     getToken.mockResolvedValueOnce({ sub: "user" });
 
@@ -216,8 +217,8 @@ describe("proxy", () => {
   });
 
   it("marks the signin redirect private as well", async () => {
-    process.env.FOYER_AUTH_ENABLED = "true";
-    process.env.FOYER_AUTH_SECRET = "secret";
+    process.env["FOYER_AUTH_ENABLED"] = "true";
+    process.env["FOYER_AUTH_SECRET"] = "secret";
 
     getToken.mockResolvedValueOnce(null);
 
@@ -226,6 +227,19 @@ describe("proxy", () => {
 
     expect(res.type).toBe("redirect");
     expect(res.headers.get("Cache-Control")).toBe("private, no-store");
+  });
+
+  it("leaves the cache headers of an image route to the route when auth is enabled", async () => {
+    process.env["FOYER_AUTH_ENABLED"] = "true";
+    process.env["FOYER_AUTH_SECRET"] = "secret";
+    getToken.mockResolvedValue({ sub: "user" });
+
+    const proxy = await loadProxy();
+    for (const path of ["/api/icon-proxy", "/api/icons/di/png/plex.png"]) {
+      const res = await proxy(createReq("localhost:3000", `http://localhost:3000${path}`));
+      expect(res.type).toBe("next");
+      expect(res.headers.get("Cache-Control")).toBeNull();
+    }
   });
 
   it("leaves cache headers alone when auth is disabled", async () => {
