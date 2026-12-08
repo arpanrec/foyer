@@ -31,7 +31,7 @@ vi.mock("@kubernetes/client-node", () => ({
 }));
 
 vi.mock("utils/config/kubernetes", () => ({
-  ANNOTATION_BASE: "gethomepage.dev",
+  ANNOTATION_BASE: "foyer.arpanrec.com",
   checkCRD,
   getKubeConfig,
   getKubernetes,
@@ -67,18 +67,18 @@ describe("utils/kubernetes/traefik-list", () => {
 
   it("filters and merges ingressroutes with homepage href annotations", async () => {
     state.containoItems = [
-      { metadata: { annotations: { "gethomepage.dev/href": "http://a" } } },
+      { metadata: { annotations: { "foyer.arpanrec.com/href": "http://a" } } },
       { metadata: { annotations: {} } },
     ];
-    state.ioItems = [{ metadata: { annotations: { "gethomepage.dev/href": "http://b" } } }];
+    state.ioItems = [{ metadata: { annotations: { "foyer.arpanrec.com/href": "http://b" } } }];
     vi.resetModules();
     const listTraefikIngress = (await import("./traefik-list")).default;
 
     const result = await listTraefikIngress();
 
     expect(result).toHaveLength(2);
-    expect(result[0].metadata.annotations["gethomepage.dev/href"]).toBe("http://a");
-    expect(result[1].metadata.annotations["gethomepage.dev/href"]).toBe("http://b");
+    expect(result[0].metadata.annotations["foyer.arpanrec.com/href"]).toBe("http://a");
+    expect(result[1].metadata.annotations["foyer.arpanrec.com/href"]).toBe("http://b");
     expect(checkCRD).toHaveBeenCalled();
   });
 
