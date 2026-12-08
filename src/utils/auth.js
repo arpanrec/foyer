@@ -6,7 +6,11 @@ export function isAllowedHost(host) {
   if (process.env.FOYER_ALLOWED_HOSTS === "*") return true;
   const port = process.env.PORT || 3000;
   const allowedHosts = [`localhost:${port}`, `127.0.0.1:${port}`, `[::1]:${port}`].concat(
-    process.env.FOYER_ALLOWED_HOSTS ? process.env.FOYER_ALLOWED_HOSTS.split(",") : [],
+    process.env.FOYER_ALLOWED_HOSTS
+      ? process.env.FOYER_ALLOWED_HOSTS.split(",")
+          .map((entry) => entry.trim())
+          .filter(Boolean)
+      : [],
   );
   if (host && allowedHosts.includes(host)) return true;
   console.error(

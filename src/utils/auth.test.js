@@ -18,6 +18,18 @@ describe("handler authentication", () => {
 
   const request = (cookies = {}) => ({ headers: { "x-prerender-revalidate": "public-image-key" }, cookies });
 
+  it("ignores spaces and empty entries in FOYER_ALLOWED_HOSTS", async () => {
+    vi.stubEnv("FOYER_ALLOWED_HOSTS", " a.example:3000 , ,b.example ");
+    const { isAllowedHost } = await import("./auth");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    expect(isAllowedHost("a.example:3000")).toBe(true);
+    expect(isAllowedHost("b.example")).toBe(true);
+    expect(isAllowedHost("")).toBe(false);
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
   it("rejects anonymous requests before the API handler runs, independently of middleware", async () => {
     const handler = vi.fn();
     const res = createMockRes();
