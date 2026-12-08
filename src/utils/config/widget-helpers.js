@@ -1,16 +1,7 @@
-import { promises as fs } from "fs";
-import path from "path";
-
-import checkAndCopyConfig, { CONF_DIR, substituteEnvironmentVars } from "utils/config/config";
-import { loadYaml } from "utils/config/yaml";
+import { getConfig } from "utils/config/store";
 
 export async function widgetsFromConfig() {
-  checkAndCopyConfig("widgets.yaml");
-
-  const widgetsYaml = path.join(CONF_DIR, "widgets.yaml");
-  const rawFileContents = await fs.readFile(widgetsYaml, "utf8");
-  const fileContents = substituteEnvironmentVars(rawFileContents);
-  const widgets = loadYaml(fileContents);
+  const widgets = getConfig("widgets");
 
   if (!widgets) return [];
 
