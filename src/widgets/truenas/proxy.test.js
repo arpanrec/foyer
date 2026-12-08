@@ -2,10 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import createMockRes from "test-utils/create-mock-res";
 
-const { getServiceWidget, validateWidgetData, logger } = vi.hoisted(() => ({
+const { getServiceWidget, validateWidgetData, logger, wsOptions } = vi.hoisted(() => ({
   getServiceWidget: vi.fn(),
+  wsOptions: [],
   validateWidgetData: vi.fn(() => true),
-  logger: { debug: vi.fn(), error: vi.fn(), warn: vi.fn() },
+  logger: { debug: vi.fn(), error: vi.fn(), warn: vi.fn(), info: vi.fn() },
 }));
 
 vi.mock("utils/logger", () => ({
@@ -33,8 +34,12 @@ vi.mock("widgets/widgets", () => ({
 
 vi.mock("ws", () => {
   class FakeWebSocket {
-    constructor(url) {
+    url;
+    _handlers;
+
+    constructor(url, options) {
       this.url = url;
+      wsOptions.push(options);
       this._handlers = new Map();
     }
     on(event, cb) {
@@ -67,11 +72,12 @@ vi.mock("ws", () => {
   return { default: FakeWebSocket };
 });
 
-import truenasProxyHandler from "./proxy";
+import truenasProxyHandler from "widgets/truenas/proxy";
 
 describe("widgets/truenas/proxy", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    wsOptions.length = 0;
     validateWidgetData.mockReturnValue(true);
   });
 
@@ -90,5 +96,33 @@ describe("widgets/truenas/proxy", () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({ ok: true });
+  });
+
+  it("validates the TLS certificate by default", async () => {
+    getServiceWidget.mockResolvedValue({ type: "truenas", url: "https://tn", version: 2, key: "apikey" });
+
+    await truenasProxyHandler(
+      { query: { group: "g", service: "svc", endpoint: "stats", index: "0" } },
+      createMockRes(),
+    );
+
+    expect(wsOptions).toEqual([{ rejectUnauthorized: true }]);
+  });
+
+  it.each([true, "true"])("skips TLS certificate validation when ignoreTls is %j", async (ignoreTls) => {
+    getServiceWidget.mockResolvedValue({
+      type: "truenas",
+      url: "https://tn",
+      version: 2,
+      key: "apikey",
+      ignoreTls,
+    });
+
+    await truenasProxyHandler(
+      { query: { group: "g", service: "svc", endpoint: "stats", index: "0" } },
+      createMockRes(),
+    );
+
+    expect(wsOptions).toEqual([{ rejectUnauthorized: false }]);
   });
 });
