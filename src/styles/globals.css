@@ -22,6 +22,16 @@
   ::file-selector-button {
     border-color: var(--color-gray-200, currentColor);
   }
+
+  /*
+    Only html and body set scrollbar-color (below), and the property is inherited. Every other element resets it so
+    that scrolling areas inside the page keep the ::-webkit-scrollbar styles, which Chrome ignores on an element
+    that has a scrollbar-color other than auto.
+  */
+  * {
+    scrollbar-color: initial;
+    scrollbar-width: initial;
+  }
 }
 
 html,

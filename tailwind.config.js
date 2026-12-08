@@ -1,6 +1,5 @@
 /** @type {import('tailwindcss').Config} */
 const tailwindForms = require("@tailwindcss/forms");
-const tailwindScrollbars = require("tailwind-scrollbar");
 
 module.exports = {
   darkMode: "class",
@@ -32,5 +31,5 @@ module.exports = {
       },
     },
   },
-  plugins: [tailwindForms, tailwindScrollbars],
+  plugins: [tailwindForms],
 };
