@@ -1,5 +1,6 @@
 import { Disclosure, Transition } from "@headlessui/react";
 import classNames from "classnames";
+import LazyDisclosurePanel from "components/lazy-disclosure-panel";
 import ResolvedIcon from "components/resolvedicon";
 import List from "components/services/list";
 import { useEffect, useRef } from "react";
@@ -78,7 +79,12 @@ export default function ServicesGroup({
                 }, 150); // animation is 150ms
               }}
             >
-              <Disclosure.Panel className="transition-all overflow-hidden duration-300 ease-out" ref={panel} static>
+              <LazyDisclosurePanel
+                open={open}
+                className="transition-all overflow-hidden duration-300 ease-out"
+                ref={panel}
+                static
+              >
                 <List
                   groupName={group.name}
                   services={group.services}
@@ -106,7 +112,7 @@ export default function ServicesGroup({
                     ))}
                   </div>
                 )}
-              </Disclosure.Panel>
+              </LazyDisclosurePanel>
             </Transition>
           </>
         )}

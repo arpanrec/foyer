@@ -2,6 +2,7 @@ import { Disclosure, Transition } from "@headlessui/react";
 import classNames from "classnames";
 import List from "components/bookmarks/list";
 import ErrorBoundary from "components/errorboundry";
+import LazyDisclosurePanel from "components/lazy-disclosure-panel";
 import ResolvedIcon from "components/resolvedicon";
 import { useEffect, useRef } from "react";
 import { MdKeyboardArrowDown } from "react-icons/md";
@@ -71,11 +72,16 @@ export default function BookmarksGroup({
                 }, 1);
               }}
             >
-              <Disclosure.Panel className="transition-all overflow-hidden duration-300 ease-out" ref={panel} static>
+              <LazyDisclosurePanel
+                open={open}
+                className="transition-all overflow-hidden duration-300 ease-out"
+                ref={panel}
+                static
+              >
                 <ErrorBoundary>
                   <List bookmarks={bookmarks.bookmarks} layout={layout} bookmarksStyle={bookmarksStyle} />
                 </ErrorBoundary>
-              </Disclosure.Panel>
+              </LazyDisclosurePanel>
             </Transition>
           </>
         )}

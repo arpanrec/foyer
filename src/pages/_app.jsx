@@ -11,6 +11,7 @@ import { ColorProvider } from "utils/contexts/color";
 import { SettingsProvider } from "utils/contexts/settings";
 import { TabProvider } from "utils/contexts/tab";
 import { ThemeProvider } from "utils/contexts/theme";
+import { pauseWhenHidden } from "utils/contexts/widget-visibility";
 
 import nextI18nextConfig from "../../next-i18next.config";
 
@@ -77,6 +78,9 @@ function MyApp({ Component, pageProps }) {
       <SWRConfig
         value={{
           fetcher: (resource, init) => fetch(resource, init).then((res) => res.json()),
+          use: [pauseWhenHidden],
+          // Regaining focus revalidates every visible widget at once, so allow it once a minute
+          focusThrottleInterval: 60_000,
         }}
       >
         <Head>

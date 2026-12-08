@@ -1,7 +1,8 @@
 import classNames from "classnames";
 import ResolvedIcon from "components/resolvedicon";
-import { useContext, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { SettingsContext } from "utils/contexts/settings";
+import { WidgetVisibilityContext } from "utils/contexts/widget-visibility";
 import Docker from "widgets/docker/component";
 import Kubernetes from "widgets/kubernetes/component";
 import ProxmoxVM from "widgets/proxmoxvm/component";
@@ -13,7 +14,9 @@ import SiteMonitor from "./site-monitor";
 import Status from "./status";
 import Widget from "./widget";
 
-export default function Item({ service, groupName, useEqualHeights }) {
+import useInViewport from "utils/hooks/in-viewport";
+
+function ItemCard({ service, groupName, useEqualHeights, cardRef }) {
   const hasLink = service.href && service.href !== "#";
   const { settings } = useContext(SettingsContext);
   const showStats = service.showStats === false ? false : settings.showStats;
@@ -37,7 +40,7 @@ export default function Item({ service, groupName, useEqualHeights }) {
   };
 
   return (
-    <li key={service.name} id={service.id} className="service" data-name={service.name || ""}>
+    <li key={service.name} id={service.id} className="service" data-name={service.name || ""} ref={cardRef}>
       <div
         className={classNames(
           settings.cardBlur !== undefined && `backdrop-blur${settings.cardBlur.length ? "-" : ""}${settings.cardBlur}`,
@@ -195,5 +198,18 @@ export default function Item({ service, groupName, useEqualHeights }) {
         ))}
       </div>
     </li>
+  );
+}
+
+// A card outside the viewport, or below a collapsed group, stops its widgets from fetching and polling
+export default function Item(props) {
+  const card = useRef(null);
+  const groupVisible = useContext(WidgetVisibilityContext);
+  const inViewport = useInViewport(card);
+
+  return (
+    <WidgetVisibilityContext.Provider value={groupVisible && inViewport}>
+      <ItemCard {...props} cardRef={card} />
+    </WidgetVisibilityContext.Provider>
   );
 }
