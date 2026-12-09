@@ -3,7 +3,7 @@ title: Building Foyer
 description: Build Foyer for production and as a Docker image.
 ---
 
-Foyer builds as the production build that `pnpm start` runs and as the Docker image. Every build uses Node.js 26.14.0, pnpm 12.28.0 and the dependencies from `pnpm install`. pnpm downloads that Node.js and pnpm when the installed versions differ. See [Getting Started](/widgets/authoring/getting-started/) for the development server, linting and tests.
+Foyer builds as the production build that `pnpm start` runs and as the Docker image. Every build uses Node.js 26.14.0, pnpm 12.28.0 and the dependencies from `pnpm install`. Install pnpm 12.28.0 first; it downloads Node.js 26.14.0 when the installed Node.js differs. See [Getting Started](/widgets/authoring/getting-started/) for the development server, linting and tests.
 
 ## Production build
 

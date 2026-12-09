@@ -115,7 +115,7 @@ Please refer to the [foyer documentation website](https://foyer.arpanrec.com/) f
 
 # Development
 
-Development uses Node.js 26.14.0 and pnpm 12.28.0. Any installed pnpm downloads both when the installed versions differ. Install NPM packages, this project uses [pnpm](https://pnpm.io/) (and so should you!):
+Development uses Node.js 26.14.0 and pnpm 12.28.0. Install pnpm 12.28.0 first (`npm install -g pnpm@12.28.0`); it downloads Node.js 26.14.0 when the installed Node.js differs. Install NPM packages, this project uses [pnpm](https://pnpm.io/) (and so should you!):
 
 ```bash
 pnpm install

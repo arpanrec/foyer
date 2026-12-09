@@ -3,7 +3,7 @@ title: Source Installation
 description: Install and run foyer from source
 ---
 
-Foyer runs on Node.js 26.14.0 and pnpm 12.28.0, the versions the Docker image and CI use. `package.json` pins both, and pnpm downloads them when the installed versions differ.
+Foyer runs on Node.js 26.14.0 and pnpm 12.28.0, the versions the Docker image and CI use. `package.json` pins both. pnpm 12.28.0 downloads Node.js 26.14.0 when the installed Node.js differs.
 
 First, clone the repository:
 
@@ -11,10 +11,10 @@ First, clone the repository:
 git clone https://github.com/arpanrec/foyer.git
 ```
 
-If `pnpm` is not installed, install it:
+Install pnpm 12.28.0:
 
 ```bash
-npm install -g pnpm
+npm install -g pnpm@12.28.0
 ```
 
 Then install dependencies and build the production bundle:
