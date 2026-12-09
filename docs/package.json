@@ -17,7 +17,7 @@
         },
         "runtime": {
             "name": "node",
-            "version": "24.23.0",
+            "version": "26.14.0",
             "onFail": "download"
         }
     },
@@ -29,6 +29,6 @@
         "starlight-links-validator": "0.27.2"
     },
     "engines": {
-        "node": ">=24.23.0"
+        "node": ">=26.14.0"
     }
 }
