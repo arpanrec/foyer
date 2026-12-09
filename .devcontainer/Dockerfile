@@ -1,7 +1,8 @@
-ARG VARIANT="16-buster"
+ARG VARIANT="5.2.7-26-trixie"
 FROM mcr.microsoft.com/vscode/devcontainers/javascript-node:${VARIANT}
 
-RUN npm install -g pnpm
+ARG PNPM_VERSION="12.28.0"
+RUN npm install -g pnpm@${PNPM_VERSION}
 
 RUN apt-get update \
    && apt-get -y install --no-install-recommends \

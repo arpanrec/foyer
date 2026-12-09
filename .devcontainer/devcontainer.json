@@ -3,7 +3,8 @@
   "build": {
     "dockerfile": "Dockerfile",
     "args": {
-      "VARIANT": "18-bullseye",
+      "VARIANT": "5.2.7-26-trixie",
+      "PNPM_VERSION": "12.28.0",
     },
   },
   "customizations": {
