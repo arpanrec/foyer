@@ -1,7 +1,7 @@
 # =========================
 # Builder Stage
 # =========================
-FROM node:24-slim AS builder
+FROM node:24.23.0-slim AS builder
 WORKDIR /app
 
 # Setup
@@ -16,7 +16,7 @@ ENV CI=$CI
 
 # Install and build only outside CI
 RUN if [ "$CI" != "true" ]; then \
-      corepack enable && corepack prepare pnpm@latest --activate && \
+      corepack enable && corepack prepare pnpm@12.28.0 --activate && \
       pnpm install --frozen-lockfile --prefer-offline && \
       NEXT_TELEMETRY_DISABLED=1 \
       NEXT_PUBLIC_BUILDTIME=$BUILDTIME \
@@ -30,7 +30,7 @@ RUN if [ "$CI" != "true" ]; then \
 # =========================
 # Runtime Stage
 # =========================
-FROM node:24-alpine AS runner
+FROM node:24.23.0-alpine AS runner
 LABEL org.opencontainers.image.title="Foyer"
 LABEL org.opencontainers.image.description="A self-hosted services landing page, with docker and service integrations."
 LABEL org.opencontainers.image.url="https://github.com/arpanrec/foyer"

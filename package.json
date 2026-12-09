@@ -17,6 +17,18 @@
     "docs:build": "pnpm --filter @foyer/docs build",
     "telemetry": "next telemetry disable"
   },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.28.0",
+      "onFail": "download"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "24.23.0",
+      "onFail": "download"
+    }
+  },
   "dependencies": {
     "@cacheable/memory": "2.2.0",
     "@headlessui/react": "2.2.10",
