@@ -21,3 +21,5 @@ onlyBuiltDependencies:
   - osx-temperature-sensor
   - protobufjs
   - sharp
+
+tagVersionPrefix: ''
