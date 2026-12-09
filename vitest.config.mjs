@@ -19,6 +19,8 @@ export default defineConfig({
     pool: "threads",
     setupFiles: ["./vitest.setup.js"],
     include: ["src/**/*.test.{js,jsx}", "src/**/*.spec.{js,jsx}"],
+    // Tests that import every API route load all widgets, which can pass 5 seconds while the whole suite runs.
+    testTimeout: 15_000,
     coverage: {
       provider: "v8",
       all: true,
