@@ -13,6 +13,9 @@ allowBuilds:
   ssh2: false
   unrs-resolver: true
 
+minimumReleaseAgeExclude:
+  - starlight-links-validator@0.27.2
+
 onlyBuiltDependencies:
   - '@tailwindcss/oxide'
   - osx-temperature-sensor
