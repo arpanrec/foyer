@@ -40,7 +40,6 @@ export default defineConfig({
         "next.config.js",
         "postcss.config.js",
         "tailwind.config.js",
-        "eslint.config.mjs",
         "vitest.config.mjs",
         ".prettierrc.js",
       ],

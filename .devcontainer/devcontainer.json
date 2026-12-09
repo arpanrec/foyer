@@ -9,16 +9,11 @@
   "customizations": {
     "vscode": {
       "extensions": [
-        "dbaeumer.vscode-eslint",
+        "oxc.oxc-vscode",
         "mhutchie.git-graph",
         "streetsidesoftware.code-spell-checker",
         "esbenp.prettier-vscode",
       ],
-      "settings": {
-        "eslint.format.enable": true,
-        "eslint.lintTask.enable": true,
-        "eslint.packageManager": "pnpm",
-      },
     },
   },
   "postCreateCommand": ".devcontainer/setup.sh",
