@@ -3,7 +3,7 @@ title: Source Installation
 description: Install and run foyer from source
 ---
 
-The Docker image runs Node.js 24; use that version or a later one.
+Foyer runs on Node.js 26.14.0 and pnpm 12.28.0, the versions the Docker image and CI use. `package.json` pins both, and pnpm downloads them when the installed versions differ.
 
 First, clone the repository:
 

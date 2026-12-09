@@ -3,7 +3,7 @@ title: Building Foyer
 description: Build Foyer for production and as a Docker image.
 ---
 
-Foyer builds as the production build that `pnpm start` runs and as the Docker image. Every build needs Node.js 24 or later and the dependencies from `pnpm install`. See [Getting Started](/widgets/authoring/getting-started/) for the development server, linting and tests.
+Foyer builds as the production build that `pnpm start` runs and as the Docker image. Every build uses Node.js 26.14.0, pnpm 12.28.0 and the dependencies from `pnpm install`. pnpm downloads that Node.js and pnpm when the installed versions differ. See [Getting Started](/widgets/authoring/getting-started/) for the development server, linting and tests.
 
 ## Production build
 
@@ -48,7 +48,7 @@ These are read while Foyer is built, by `pnpm build` or the Docker image build, 
 
 ## Docs site
 
-The docs are an [Astro Starlight](https://starlight.astro.build/) site in `docs/`, a pnpm workspace package that `pnpm install` at the repository root installs along with the app. The pages are Markdown files under `docs/src/content/docs/`, and images go in `docs/public/assets/`. Astro needs Node.js 22.23.4 or later.
+The docs are an [Astro Starlight](https://starlight.astro.build/) site in `docs/`, a pnpm workspace package that `pnpm install` at the repository root installs along with the app. The pages are Markdown files under `docs/src/content/docs/`, and images go in `docs/public/assets/`. It uses the same Node.js and pnpm versions as the app.
 
 ```bash
 pnpm docs:dev      # http://localhost:4321, rebuilds on change
