@@ -6,6 +6,7 @@ import { LoadingScreen } from "components/loading";
 import QuickLaunch from "components/quicklaunch";
 import ServicesGroup from "components/services/group";
 import Tab, { slugifyAndEncode } from "components/tab";
+import TabContent from "components/tab-content";
 import Reload from "components/toggles/reload";
 import Widget from "components/widgets/widget";
 import { useTranslation } from "next-i18next/pages";
@@ -457,7 +458,7 @@ function Home({ initialSettings }) {
           </div>
         </div>
 
-        {servicesAndBookmarksGroups}
+        <TabContent>{servicesAndBookmarksGroups}</TabContent>
 
         <div id="footer" className="flex flex-col mt-auto p-8 w-full">
           <div id="style" className="flex w-full justify-end">
