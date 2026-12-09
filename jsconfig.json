@@ -1,6 +1,13 @@
 {
     "compilerOptions": {
-      "baseUrl": "./src/",
+      "paths": {
+        "components/*": ["./src/components/*"],
+        "pages/*": ["./src/pages/*"],
+        "styles/*": ["./src/styles/*"],
+        "test-utils/*": ["./src/test-utils/*"],
+        "utils/*": ["./src/utils/*"],
+        "widgets/*": ["./src/widgets/*"],
+      },
     },
     "include": ["src/**/*"]
 }
