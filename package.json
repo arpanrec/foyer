@@ -29,6 +29,9 @@
       "onFail": "download"
     }
   },
+  "engines": {
+    "node": ">=24.23.0"
+  },
   "dependencies": {
     "@cacheable/memory": "2.2.0",
     "@headlessui/react": "2.2.10",
