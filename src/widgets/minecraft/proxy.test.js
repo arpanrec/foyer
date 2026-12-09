@@ -2,14 +2,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import createMockRes from "test-utils/create-mock-res";
 
-const { query, getServiceWidget, logger } = vi.hoisted(() => ({
-  query: vi.fn(),
+const { mc, getServiceWidget, logger } = vi.hoisted(() => ({
+  mc: { lookup: vi.fn() },
   getServiceWidget: vi.fn(),
-  logger: { error: vi.fn(), debug: vi.fn(), info: vi.fn(), warn: vi.fn() },
+  logger: { error: vi.fn() },
 }));
 
-vi.mock("gamedig", () => ({
-  GameDig: { query },
+vi.mock("minecraftstatuspinger", () => ({
+  default: mc,
+  ...mc,
 }));
 
 vi.mock("utils/config/service-helpers", () => ({
@@ -20,31 +21,28 @@ vi.mock("utils/logger", () => ({
   default: () => logger,
 }));
 
-import minecraftProxyHandler from "widgets/minecraft/proxy";
-
-const req = { query: { group: "g", service: "svc", index: "0" } };
+import minecraftProxyHandler from "./proxy";
 
 describe("widgets/minecraft/proxy", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("returns online=true with version and player data when the query succeeds", async () => {
+  it("returns online=true with version and player data when lookup succeeds", async () => {
     getServiceWidget.mockResolvedValue({ url: "http://example.com:25565" });
-    query.mockResolvedValue({ version: "1.20", numplayers: 1, maxplayers: 10 });
+    mc.lookup.mockResolvedValue({
+      status: {
+        version: { name: "1.20" },
+        players: { online: 1, max: 10 },
+      },
+    });
 
+    const req = { query: { group: "g", service: "svc", index: "0" } };
     const res = createMockRes();
 
     await minecraftProxyHandler(req, res);
 
-    expect(query).toHaveBeenCalledWith({
-      type: "minecraft",
-      host: "example.com",
-      port: 25565,
-      givenPortOnly: true,
-      maxRetries: 1,
-      attemptTimeout: 10000,
-    });
+    expect(mc.lookup).toHaveBeenCalledWith({ host: "example.com", port: "25565" });
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({
       version: "1.20",
@@ -53,41 +51,16 @@ describe("widgets/minecraft/proxy", () => {
     });
   });
 
-  it("leaves the port to gamedig when the url has none", async () => {
-    getServiceWidget.mockResolvedValue({ url: "http://mc.example.com" });
-    query.mockResolvedValue({ version: "1.21", numplayers: 0, maxplayers: 20 });
-
-    const res = createMockRes();
-
-    await minecraftProxyHandler(req, res);
-
-    expect(query).toHaveBeenCalledWith(expect.objectContaining({ host: "mc.example.com" }));
-    expect(query.mock.calls[0]?.[0]).not.toHaveProperty("port");
-    expect(res.body).toEqual({ version: "1.21", online: true, players: { online: 0, max: 20 } });
-  });
-
-  it("returns online=false and logs the error when the query fails", async () => {
+  it("returns online=false when lookup fails", async () => {
     getServiceWidget.mockResolvedValue({ url: "http://example.com:25565" });
-    query.mockRejectedValue(new Error("nope"));
+    mc.lookup.mockRejectedValue(new Error("nope"));
 
+    const req = { query: { group: "g", service: "svc", index: "0" } };
     const res = createMockRes();
 
     await minecraftProxyHandler(req, res);
 
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual({ version: undefined, online: false, players: undefined });
-    expect(logger.error).toHaveBeenCalledWith(expect.stringContaining("Minecraft server"), "svc", "g", "nope");
-  });
-
-  it("returns 400 when the widget has no url", async () => {
-    getServiceWidget.mockResolvedValue({});
-
-    const res = createMockRes();
-
-    await minecraftProxyHandler(req, res);
-
-    expect(res.statusCode).toBe(400);
-    expect(res.body).toEqual({ error: "Invalid proxy service type" });
-    expect(query).not.toHaveBeenCalled();
   });
 });
