@@ -128,7 +128,11 @@ describe("utils/config/core", () => {
       {
         config: "file",
         name: "Template render error",
-        reason: expect.stringMatching(/foyer\.config\.jsonc\.njk\) \[Line 2, Column \d+\][\s\S]*undefined/),
+        reason:
+          "attempted to output null or undefined value\n" +
+          `  in ${path.join(dir, "foyer.config.jsonc.njk")}, line 2, column 26\n` +
+          "  expression: {{ FOYER_VAR_CONFIG_TEST_MISSING }}\n" +
+          "  the environment variable FOYER_VAR_CONFIG_TEST_MISSING is not set",
       },
     ]);
     expect(logger.error).toHaveBeenCalledWith(
@@ -136,6 +140,23 @@ describe("utils/config/core", () => {
       path.join(dir, "foyer.config.jsonc.njk"),
       expect.stringContaining("undefined"),
     );
+  });
+
+  it("names the innermost included file for an undefined value, without a variable hint for a non-FOYER_VAR_ name", async () => {
+    write("services.jsonc.njk", '[\n  1,\n  "x-{{ item.missing }}"\n]');
+
+    const loaded = await load('{\n  "services": {% include "./services.jsonc.njk" %}\n}');
+
+    expect(loaded.errors).toEqual([
+      {
+        config: "file",
+        name: "Template render error",
+        reason:
+          "attempted to output null or undefined value\n" +
+          `  in ${path.join(dir, "services.jsonc.njk")}, line 3, column 6\n` +
+          "  expression: {{ item.missing }}",
+      },
+    ]);
   });
 
   it("includes templates by path relative to the including file, by bare name and by absolute path", async () => {
