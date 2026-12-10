@@ -29,7 +29,8 @@ export default function Container({ error = false, children, service }) {
     return <Error service={service} error={error} />;
   }
 
-  const childrenArray = Array.isArray(children) ? children : [children];
+  // flatten so children built with .map() are filtered like direct children
+  const childrenArray = (Array.isArray(children) ? children : [children]).flat();
 
   let visibleChildren = childrenArray;
   let fields = service?.widget?.fields;
