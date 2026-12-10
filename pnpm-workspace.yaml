@@ -1,3 +1,4 @@
+---
 packages:
   - .
   - docs
@@ -15,6 +16,8 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - starlight-links-validator@0.27.2
+  - jsdom@31.1.0
+  - lru-cache@11.6.0
 
 onlyBuiltDependencies:
   - '@tailwindcss/oxide'
