@@ -1,5 +1,5 @@
 {
-  "name": "homepage",
+  "name": "foyer",
   "build": {
     "dockerfile": "Dockerfile",
     "args": {
