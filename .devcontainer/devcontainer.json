@@ -17,6 +17,9 @@
       ],
     },
   },
+  "containerEnv": {
+    "FOYER_CONFIG_FILE": "config/foyer.config.jsonc.njk",
+  },
   "postCreateCommand": ".devcontainer/setup.sh",
   "forwardPorts": [3000],
 }
