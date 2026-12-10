@@ -34,6 +34,24 @@ describe("components/services/widget/container", () => {
     expect(screen.queryByTestId("omada.activeUser")).toBeNull();
   });
 
+  it("filters children rendered from an array alongside direct children", () => {
+    renderWithProviders(
+      <Container service={{ widget: { type: "omada", fields: ["alerts", "pool1"] } }}>
+        <Dummy label="omada.alerts" />
+        <Dummy label="omada.activeUser" />
+        {["pool1", "pool2"].map((pool) => (
+          <Dummy key={pool} label={`omada.${pool}`} />
+        ))}
+      </Container>,
+      { settings: {} },
+    );
+
+    expect(screen.getByTestId("omada.alerts")).toBeInTheDocument();
+    expect(screen.getByTestId("omada.pool1")).toBeInTheDocument();
+    expect(screen.queryByTestId("omada.activeUser")).toBeNull();
+    expect(screen.queryByTestId("omada.pool2")).toBeNull();
+  });
+
   it("accepts widget.fields as a JSON string", () => {
     renderWithProviders(
       <Container service={{ widget: { type: "omada", fields: JSON.stringify(["alerts"]) } }}>
