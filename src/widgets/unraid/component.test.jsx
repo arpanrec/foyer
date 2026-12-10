@@ -67,4 +67,21 @@ describe("widgets/unraid/component", () => {
     expect(screen.getByText("33")).toBeInTheDocument();
     expect(screen.getByText("7")).toBeInTheDocument();
   });
+
+  it("renders a selected pool field next to the standard fields", () => {
+    useWidgetAPI.mockReturnValue({
+      data: {
+        arrayState: "started",
+        caches: { cache: { fsUsedPercent: 42 } },
+      },
+      error: undefined,
+    });
+
+    const service = { widget: { type: "unraid", pool1: "cache", fields: ["status", "pool1UsedPercent"] } };
+    const { container } = renderWithProviders(<Component service={service} />, { settings: { hideErrors: false } });
+
+    expect(container.querySelectorAll(".service-block")).toHaveLength(2);
+    expect(screen.getByText("unraid.started")).toBeInTheDocument();
+    expect(screen.getByText("42")).toBeInTheDocument();
+  });
 });
