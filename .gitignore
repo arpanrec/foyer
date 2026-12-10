@@ -56,3 +56,4 @@ site*/
 
 # venv
 .venv/
+.env
