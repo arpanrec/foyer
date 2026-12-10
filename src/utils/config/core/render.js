@@ -3,6 +3,8 @@ import { isAbsolute } from "path";
 
 import nunjucks from "nunjucks";
 
+import { envName, getEnvs } from "utils/env";
+
 // Every name that is not an absolute path is relative to the template that includes, imports or extends it, so a
 // config split across folders works from wherever it lives. The search path is the filesystem root, which lets an
 // absolute path point anywhere.
@@ -16,15 +18,15 @@ class ConfigTemplateLoader extends nunjucks.FileSystemLoader {
   }
 }
 
-// Only environment variables with this prefix reach the template, under their full name, so the rest of the server's
+// Only the FOYER_VAR_* environment variables reach the template, under their full name, so the rest of the server's
 // environment (Foyer's own settings, NEXTAUTH_SECRET, the host's variables) cannot be printed into the dashboard.
-const TEMPLATE_VARIABLE_PREFIX = "FOYER_VAR_";
+const TEMPLATE_VARIABLE_GROUP = "VAR_";
 
 function templateVariables() {
   return Object.fromEntries(
-    Object.entries(process.env).filter(
-      (entry) => entry[0].startsWith(TEMPLATE_VARIABLE_PREFIX) && entry[1] !== undefined,
-    ),
+    Object.entries(getEnvs())
+      .filter(([name]) => name.startsWith(TEMPLATE_VARIABLE_GROUP))
+      .map(([name, value]) => [envName(name), value]),
   );
 }
 
@@ -77,7 +79,7 @@ function describeRenderError(e) {
   if (expression) {
     details.push(`  expression: {{ ${expression} }}`);
     const variable = expression.match(/^[A-Za-z_$][\w$]*/)?.[0];
-    if (variable?.startsWith(TEMPLATE_VARIABLE_PREFIX) && process.env[variable] === undefined) {
+    if (variable?.startsWith(envName(TEMPLATE_VARIABLE_GROUP)) && process.env[variable] === undefined) {
       details.push(`  the environment variable ${variable} is not set`);
     }
   }

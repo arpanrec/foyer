@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { dataDir, getEnv, isAuthEnabled } from "utils/env";
+import { dataDir, envName, getEnv, getEnvs, isAuthEnabled } from "utils/env";
 
 describe("utils/env", () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -15,6 +15,23 @@ describe("utils/env", () => {
     vi.stubEnv("FOYER_UNSET_FOR_TEST", undefined);
 
     expect(getEnv("UNSET_FOR_TEST")).toBeUndefined();
+  });
+
+  it("builds the full name of a variable", () => {
+    expect(envName("DATA_DIR")).toBe("FOYER_DATA_DIR");
+  });
+
+  it("lists the set FOYER_* variables without their prefix", () => {
+    vi.stubEnv("FOYER_VAR_ENVS_TEST", "value");
+    vi.stubEnv("FOYER_ENVS_TEST_UNSET", undefined);
+    vi.stubEnv("OTHER_ENVS_TEST", "other");
+
+    const envs = getEnvs();
+
+    expect(envs.VAR_ENVS_TEST).toBe("value");
+    expect(envs).not.toHaveProperty("ENVS_TEST_UNSET");
+    expect(envs).not.toHaveProperty("OTHER_ENVS_TEST");
+    expect(Object.keys(envs).some((name) => name.startsWith("FOYER_"))).toBe(false);
   });
 
   it("enables auth from FOYER_AUTH_ENABLED", () => {
