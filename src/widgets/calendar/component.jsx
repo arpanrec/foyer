@@ -8,6 +8,16 @@ import { SettingsContext } from "utils/contexts/settings";
 import Agenda from "./agenda";
 import Monthly from "./monthly";
 
+// An explicit map instead of a template import: Turbopack ignores webpackExclude,
+// so `./integrations/${type}.jsx` would also bundle the *.test.jsx files next to them.
+const integrationComponents = {
+  ical: dynamic(() => import("./integrations/ical")),
+  lidarr: dynamic(() => import("./integrations/lidarr")),
+  radarr: dynamic(() => import("./integrations/radarr")),
+  readarr: dynamic(() => import("./integrations/readarr")),
+  sonarr: dynamic(() => import("./integrations/sonarr")),
+};
+
 const colorVariants = {
   // https://tailwindcss.com/docs/content-configuration#dynamic-class-names
   amber: "bg-amber-500",
@@ -70,16 +80,9 @@ export default function Component({ service }) {
   const integrations = useMemo(
     () =>
       widget.integrations
-        ?.filter((integration) => integration?.type)
+        ?.filter((integration) => integrationComponents[integration?.type])
         .map((integration) => ({
-          // Include the extension so Vite/Vitest can statically validate the import base.
-          service: dynamic(
-            () =>
-              import(
-                /* webpackExclude: /\.test\.jsx$/ */
-                `./integrations/${integration.type}.jsx`
-              ),
-          ),
+          service: integrationComponents[integration.type],
           widget: { ...widget, ...integration },
         })) ?? [],
     [widget],
