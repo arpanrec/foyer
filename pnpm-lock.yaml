@@ -279,8 +279,8 @@ importers:
         specifier: 2.5.1
         version: 2.5.1(react@19.3.1)
       systeminformation:
-        specifier: 5.33.33
-        version: 5.33.33
+        specifier: 6.0.2
+        version: 6.0.2
       tough-cookie:
         specifier: 6.1.0
         version: 6.1.0
@@ -4280,9 +4280,9 @@ packages:
     peerDependencies:
       react: ^16.11.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  systeminformation@5.33.33:
-    resolution: {integrity: sha512-vr2BnFiUWaCFAo01wOjWuH51xCtZamN8otLtGEKhyUQ0BQEZCtu+vm+TI0wRt9rMELTUO9WT2HgQ+v2/lL8z4g==}
-    engines: {node: '>=10.0.0'}
+  systeminformation@6.0.2:
+    resolution: {integrity: sha512-Gf4gIen6xdwP+fQ+zCszeEGl36TJOa0TsxkjGL4VO4yzMnwI2OJnPLiiux2E4As4ZxrvbVKSy60Cq0uvDS1naQ==}
+    engines: {node: '>=20.0.0'}
     os: [darwin, linux, win32, freebsd, openbsd, netbsd, sunos, android]
     hasBin: true
 
@@ -8572,7 +8572,7 @@ snapshots:
       react: 19.3.1
       use-sync-external-store: 1.7.0(react@19.3.1)
 
-  systeminformation@5.33.33: {}
+  systeminformation@6.0.2: {}
 
   tabbable@6.5.3: {}
 
